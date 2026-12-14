@@ -1,13 +1,21 @@
 # How the Amplify skill (Agent Toolkit for AWS) was used
 
-The hackathon asks for proof that the Amplify skill from the AWS Agent Toolkit was installed and used to build the app. This file records how.
+The hackathon asks for proof that the Amplify skill from the AWS Agent Toolkit was installed and used to build the app. This file records exactly what happened, including what was done by hand.
+
+## In short
+
+- **Build (14 Dec 2026, morning):** the coding agent read the `aws-amplify` skill's `SKILL.md` and references from a read-only copy of the skill and followed them by hand. The skill was not installed or loaded as a plugin at that point. The Gen 3 setup below (`amplify.jsonc`, `public/`, the Node.js adapter) came from that guidance.
+- **Install (14 Dec 2026, about 14:22 UTC):** a Claude Code session installed the Agent Toolkit for AWS with the `claude plugin` CLI: plugin `aws-core` 1.4.0 and `aws-amplify` 2.0.1.
+- **Review with the installed skill:** the skill was not loaded into that session, so the agent read the installed `aws-amplify` `SKILL.md` and references and followed them by hand to review Curio's Gen 3 setup. That review found two mistakes in the README's deploy steps and fixed them in commit [`eab9cc0`](https://github.com/garghimanshu0786/curio/commit/eab9cc076e03d22839d1c43db2e9cbc52c43aa11): the NASA key was only set for preview, never production, and the git connection pointed production at `main` while Curio's production branch is `master`.
+
+So the accurate claim is: installed and consulted. The skill did not run end to end inside an agent session.
 
 ## The skill
 
 - **Agent Toolkit for AWS**, plugin `aws-core`, skill `aws-amplify` (source: github.com/aws/agent-toolkit-for-aws, `skills/core-skills/aws-amplify`).
 - The same skill also ships on its own as `aws-amplify@agent-plugins-for-aws` (github.com/awslabs/agent-plugins).
 
-## What the skill decided
+## Skill guidance that shaped the build (followed by hand)
 
 | Skill guidance | What Curio does |
 |---|---|
@@ -40,10 +48,10 @@ Kiro, Cursor, Codex and other agents: `aws configure agent-toolkit` (AWS CLI 2.3
 ## Proof captured for the entry
 
 - [ ] Screenshot of `/plugin list` showing the plugin installed
-- [ ] Agent transcript of the first `aws amplifygen3 deploy` run through the skill
+- [x] Commit from the review against the installed skill: `eab9cc0`
 - [x] Deploy output with the live URL (log below)
 
-## First deploy, following the skill (14 Dec 2026)
+## First deploy, following the skill's guidance by hand (14 Dec 2026)
 
 Run in AWS CloudShell (us-east-1) in the order the skill's Critical Rules set: credentials first, local build, `preview` before `production`.
 
