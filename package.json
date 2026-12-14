@@ -1,0 +1,14 @@
+{
+  "name": "curio",
+  "version": "1.0.0",
+  "description": "Curio: a TikTok-style feed of fresh science, space, tech, research and history stories with quick quizzes, hosted on AWS Amplify Gen 3.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node scripts/check.mjs",
+    "dev": "CURIO_SERVE_STATIC=1 node server.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}

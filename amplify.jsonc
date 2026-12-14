@@ -1,0 +1,15 @@
+// AWS Amplify Gen 3 app settings for Curio.
+// The static app lives in public/; the Node.js adapter runs server.mjs for /api
+// and serves everything else from public/ through the CDN.
+{
+  "name": "curio",
+  "deploy": {
+    "install": "npm install --no-audit --no-fund",
+    "build": "npx --yes @aws-amplifygen3/adapter-nodejs build --entrypoint server.mjs --route /api --static-dir public",
+    "output_directory": ".amplify"
+  },
+  "env": {
+    "preview": {},
+    "production": {}
+  }
+}

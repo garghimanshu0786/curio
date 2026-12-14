@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Curio</title>
+<meta name="description" content="Curio: a vertical feed of fresh science, space, tech, research and history stories, one per screen, with real pictures and quick quizzes.">
+<meta name="theme-color" content="#111317">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Curio">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAD3ElEQVR42u3dy3ETQRSFYVulBHhUwZ4gCIIwWDgGIiAGFg6DIBwEey9cjoGFqlgYZCRNj+ae29+/pFyo584/p7vn0X375t2HG+Bf7JQA5AA5QA6QA+QAOUAOkAPkADkAcoAcIAfIAXKAHCAHyAFygBwAOUAOkAPkADlADpAD5EA39kowhOenx7//8e37j9EHdWsJhuFOtLFEt7K6GWf9peSYSIvoCJEc1zMjLkLIce2zG+QHOUCOGrGRFR7k2OaMRvhBDhxl3jukdw/3p//xj89fycGG6/UCz0+PxW977DmB6eTgBDloQQ5akIMW5KBFBjtmnMK3Xz+H/5/1H9/vaYFWycEMctQyY2zPEvFKWNJrghUC4/unL5OYkZQcnbqSlGPJSI6Vqnnis9YXv74wPP50T/Wf9AbIMdaMhafk0JiL/XgxcCnuR3U5Rpkx/DTcPdyfpcix8WxlP0rLMcSMVat/4nser890yvrR+X2OKxT9MO84liJr3FeVHEtjY5NrMa7BqVPZxEIv+d2ak9uKyXFxpYpcf+ntr54c0ZVt86p6OTkuu+yqnY/L2lOtc9kxgx9tu5XKGZ7evxSS44KLpn71L2hhnfAITo6U6zI3P6rIce7lklXxc1tbJDx8ZY/acvSOjdzw2LWvspYHy+FV8rKV2bn4tN+AFGlyTLj20llHsW3PIjmQL0enJdtSjmVLOcxTildJt4JwOfotAxpxRJID5ECQHEaj9WsVkBxd1x2vf1y6FZAD5AA5QA6QA+QAOUAOkAPkAMiBVnJ0fX5b/7g2k2POPZ6zaqVbATnQVY5+w46II5IcKCmHMWnxKtnGy7HoVhAnR9B6BJvExrY9r+RAFznSwyOr/dvLYc5StjK2K9fy2nKErv68apsrBKoBKcrL0Ts8QtfvDk6OFD9yB0mF5Ijet2ZgC+tM3+LHHJX9SL8rU0uOHpsqLmlVqbs+5ZKjhx89trnsM5Wt40ebtwsqbld+k7mXfW6zw5JjSaW2unCbmVE3OYac5qtVPKWd57K/6cvhnK1a+t6rqZZOjoHVH65I2YZNJMfwq3PhySjVGHKsmN4nnpttf50c0/XuttSYrprNjiUmOXpEiH1l1bdJy3eqrM19upW4LiY36rKfytave/Q4Ojs5KkdIg+lVEzlKKdJm1t1Kjs0VafZpZ0M5NlGk5Re/beW4jiW9vwLvL8calkyyMsBEcixxZc51IuaVA//FV/YgB8gBcoAcIAfIAXKAHCAHyAGQA+QAOUAOkAPkADlADpAD5ADIAXKAHCAHyAFygBwgB8gBcgDkADlADpAD5AA5QA6k8RtcpmpoCWsY5gAAAABJRU5ErkJggg==">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAD3ElEQVR42u3dy3ETQRSFYVulBHhUwZ4gCIIwWDgGIiAGFg6DIBwEey9cjoGFqlgYZCRNj+ae29+/pFyo584/p7vn0X375t2HG+Bf7JQA5AA5QA6QA+QAOUAOkAPkADkAcoAcIAfIAXKAHCAHyAFygBwAOUAOkAPkADlADpAD5EA39kowhOenx7//8e37j9EHdWsJhuFOtLFEt7K6GWf9peSYSIvoCJEc1zMjLkLIce2zG+QHOUCOGrGRFR7k2OaMRvhBDhxl3jukdw/3p//xj89fycGG6/UCz0+PxW977DmB6eTgBDloQQ5akIMW5KBFBjtmnMK3Xz+H/5/1H9/vaYFWycEMctQyY2zPEvFKWNJrghUC4/unL5OYkZQcnbqSlGPJSI6Vqnnis9YXv74wPP50T/Wf9AbIMdaMhafk0JiL/XgxcCnuR3U5Rpkx/DTcPdyfpcix8WxlP0rLMcSMVat/4nser890yvrR+X2OKxT9MO84liJr3FeVHEtjY5NrMa7BqVPZxEIv+d2ak9uKyXFxpYpcf+ntr54c0ZVt86p6OTkuu+yqnY/L2lOtc9kxgx9tu5XKGZ7evxSS44KLpn71L2hhnfAITo6U6zI3P6rIce7lklXxc1tbJDx8ZY/acvSOjdzw2LWvspYHy+FV8rKV2bn4tN+AFGlyTLj20llHsW3PIjmQL0enJdtSjmVLOcxTildJt4JwOfotAxpxRJID5ECQHEaj9WsVkBxd1x2vf1y6FZAD5AA5QA6QA+QAOUAOkAPkAMiBVnJ0fX5b/7g2k2POPZ6zaqVbATnQVY5+w46II5IcKCmHMWnxKtnGy7HoVhAnR9B6BJvExrY9r+RAFznSwyOr/dvLYc5StjK2K9fy2nKErv68apsrBKoBKcrL0Ts8QtfvDk6OFD9yB0mF5Ijet2ZgC+tM3+LHHJX9SL8rU0uOHpsqLmlVqbs+5ZKjhx89trnsM5Wt40ebtwsqbld+k7mXfW6zw5JjSaW2unCbmVE3OYac5qtVPKWd57K/6cvhnK1a+t6rqZZOjoHVH65I2YZNJMfwq3PhySjVGHKsmN4nnpttf50c0/XuttSYrprNjiUmOXpEiH1l1bdJy3eqrM19upW4LiY36rKfytave/Q4Ojs5KkdIg+lVEzlKKdJm1t1Kjs0VafZpZ0M5NlGk5Re/beW4jiW9vwLvL8calkyyMsBEcixxZc51IuaVA//FV/YgB8gBcoAcIAfIAXKAHCAHyAGQA+QAOUAOkAPkADlADpAD5ADIAXKAHCAHyAFygBwgB8gBcgDkADlADpAD5AA5QA6k8RtcpmpoCWsY5gAAAABJRU5ErkJggg==">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(oklch(0.985 0.003 250),oklch(0.165 0.006 260));--surface:light-dark(oklch(0.997 0.002 250),oklch(0.198 0.007 260));--ink:light-dark(oklch(0.22 0.012 260),oklch(0.95 0.004 260));--ink2:light-dark(oklch(0.44 0.012 260),oklch(0.78 0.008 260));--ink3:light-dark(oklch(0.58 0.01 260),oklch(0.64 0.008 260));--line:light-dark(oklch(0.915 0.005 260),oklch(0.29 0.007 260));--tint:light-dark(oklch(0.962 0.004 260),oklch(0.235 0.007 260));--acc:light-dark(oklch(0.52 0.11 162),oklch(0.76 0.12 162));--okb:light-dark(oklch(0.955 0.035 155),oklch(0.29 0.05 155));--okl:light-dark(oklch(0.55 0.12 155),oklch(0.7 0.13 155));--nob:light-dark(oklch(0.96 0.025 25),oklch(0.29 0.05 25));--nol:light-dark(oklch(0.56 0.16 25),oklch(0.7 0.15 25));--ease:cubic-bezier(0.23,1,0.32,1);--top:59px;--bot:63px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-weight:650;letter-spacing:-0.02em;line-height:1.15;text-wrap:balance}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:56px}
+.word{font-weight:800;font-size:21px;letter-spacing:-0.04em}
+.stats{display:flex;align-items:center;gap:14px;font-size:14px;color:var(--ink2);white-space:nowrap}
+.stats b{color:var(--ink);font-weight:600}
+.rf{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--ink2);margin-right:-8px}
+.rf:hover{background:var(--tint)}
+.rf svg{width:20px;height:20px}
+.rf.spin svg{animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.head{padding:28px 0 18px}
+.head h1{font-size:clamp(28px,6vw,34px)}
+.head p{color:var(--ink2);margin-top:6px}
+
+/* Feed: one story per screen */
+#v-today{padding:0}
+.feed{position:fixed;top:var(--top);bottom:var(--bot);left:0;right:0;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior-y:contain;scrollbar-width:none;background:light-dark(oklch(0.93 0.004 260),oklch(0.12 0.005 260))}
+.feed::-webkit-scrollbar{display:none}
+.feed:focus-visible{outline:none}
+.slide{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;justify-content:center}
+.sc{position:relative;width:100%;max-width:520px;height:100%;overflow:hidden;background:#111;color:#fff;isolation:isolate}
+.sc>svg,.sc>.ph{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:-2}
+.sc>.ph{object-fit:cover;background:#111}
+.scrim{position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgb(0 0 0/.86) 0%,rgb(0 0 0/.64) 28%,rgb(0 0 0/.14) 52%,transparent 64%),linear-gradient(to bottom,rgb(0 0 0/.34),transparent 20%)}
+.scrim.full{background:linear-gradient(to top,rgb(0 0 0/.88) 0%,rgb(0 0 0/.72) 45%,rgb(0 0 0/.3) 75%,rgb(0 0 0/.12))}
+.tags{position:absolute;top:14px;left:16px;right:16px;display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:13px;font-weight:600;line-height:1;padding:7px 11px;border-radius:99px;background:rgb(0 0 0/.36);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.tag.fr{background:#fff;color:#0b3b2c}
+.sb{position:absolute;left:0;right:0;bottom:0;padding:18px 14px 20px 18px;display:flex;align-items:flex-end;gap:10px}
+.sb .tx{flex:1}
+.src2{font-size:13px;font-weight:600;color:rgb(255 255 255/.78);margin-bottom:6px}
+.sb h2{font-size:clamp(26px,7vw,36px);font-weight:800;line-height:1.06;letter-spacing:-0.035em;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.sb .hk{margin-top:8px;font-size:16.5px;line-height:1.42;color:rgb(255 255 255/.86);text-wrap:pretty;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sa{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+.go{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:99px;background:#fff;color:#111;font-weight:650;font-size:15.5px;text-decoration:none;transition:transform 120ms var(--ease)}
+.go:active{transform:scale(.97)}
+.go span{font-weight:500;color:#555}
+.go span::before{content:"\00b7";margin-right:7px}
+.qs{font-size:13.5px;color:rgb(255 255 255/.72)}
+.qs.dn::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:oklch(0.8 0.15 155);margin-right:7px;vertical-align:1px}
+.rail{display:flex;flex-direction:column;gap:14px;padding-bottom:4px}
+.rb{display:flex;flex-direction:column;align-items:center;gap:3px;width:52px;font-size:12px;font-weight:600;color:#fff}
+.rb svg{width:46px;height:46px;padding:11px;border-radius:50%;background:rgb(255 255 255/.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.rb.on svg{background:#fff;color:#111}
+.hint{margin-top:14px;font-size:13px;color:rgb(255 255 255/.7);display:flex;align-items:center;gap:6px}
+.hint::before{content:"";width:9px;height:9px;border-left:2px solid currentColor;border-top:2px solid currentColor;transform:rotate(45deg);margin-top:4px;animation:bob 1.6s var(--ease) infinite}
+@keyframes bob{50%{transform:translateY(-4px) rotate(45deg)}}
+.sb.col{display:block;padding-bottom:22px}
+.sb.col h2{-webkit-line-clamp:5}
+.rv .rq{font-size:14px;color:rgb(255 255 255/.75);margin-bottom:6px}
+.rv .qq{font-size:clamp(21px,5.6vw,26px);font-weight:700;line-height:1.18;letter-spacing:-0.02em;margin-bottom:14px;text-wrap:balance}
+.rv .opt{background:rgb(255 255 255/.12);border-color:rgb(255 255 255/.28);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.rv .opt:hover{border-color:rgb(255 255 255/.6)}
+.rv .opt.ok{background:oklch(0.45 0.1 155/.75);border-color:oklch(0.8 0.15 155)}
+.rv .opt.no{background:oklch(0.42 0.13 25/.7);border-color:oklch(0.75 0.15 25)}
+.rv .opt.ok i,.rv .opt.no i{color:#fff}
+.rm{margin:12px 0 10px;font-weight:600}
+.end .go{margin-top:16px}
+.sent{height:1px}
+.ptr{position:fixed;top:calc(var(--top) + 10px);left:50%;z-index:15;transform:translate(-50%,-70px);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:8px 16px;font-size:14px;font-weight:600;box-shadow:0 6px 20px rgb(0 0 0/.18);transition:transform 200ms var(--ease);pointer-events:none;white-space:nowrap}
+.ptr.on{transform:translate(-50%,0)}
+.toast{position:fixed;top:calc(var(--top) + 12px);left:50%;z-index:16;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:99px;padding:10px 18px;font-size:14.5px;font-weight:600;box-shadow:0 8px 24px rgb(0 0 0/.25);white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
+@media (min-width:600px){.slide{padding:12px}.sc{border-radius:22px;max-width:480px}}
+
+/* Story sheet and lists */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:0 20px 18px;overflow:hidden}
+.lart{position:relative;margin:0 -20px 18px;height:clamp(190px,38vh,300px);background:#111}
+.lart svg,.lart img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.topic{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--ink2)}
+.gl{width:26px;height:26px;border-radius:7px;background:var(--tint);color:var(--ink2);display:grid;place-items:center;flex:none}
+.gl svg{width:15px;height:15px}
+.pill{font-size:12.5px;font-weight:600;color:var(--acc);border:1px solid color-mix(in oklch,var(--acc) 35%,transparent);border-radius:99px;padding:2px 9px}
+.card h2{font-size:clamp(24px,6vw,30px);font-weight:750;letter-spacing:-0.03em}
+.hook{font-size:17px;color:var(--ink2);margin:8px 0 14px;line-height:1.45;text-wrap:pretty}
+.card p.t{margin:0 0 12px;text-wrap:pretty}
+.credit{font-size:13px;color:var(--ink3);margin-top:-8px;margin-bottom:12px}
+.take{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
+.lab{display:block;font-size:13px;font-weight:600;color:var(--ink3);margin-bottom:3px}
+.take p{font-weight:500}
+.orig{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;min-height:48px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}
+.orig:hover{opacity:.92}
+.src{display:inline-block;margin-top:10px;font-size:14px;color:var(--ink2);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;padding-block:6px}
+.quiz{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.qq{font-weight:600;margin-bottom:10px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:11px 14px;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--surface);transition:border-color 160ms var(--ease),background-color 160ms var(--ease),transform 120ms var(--ease)}
+.opt:hover{border-color:var(--ink3)}
+.opt:active{transform:scale(0.98)}
+.opt.ok{border-color:var(--okl);background:var(--okb)}
+.opt.no{border-color:var(--nol);background:var(--nob)}
+.opt i{font-style:normal;font-size:13px;font-weight:600;white-space:nowrap}
+.opt.ok i{color:var(--okl)}.opt.no i{color:var(--nol)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 13px;border-radius:10px;font-size:14.5px;font-weight:500;color:var(--ink2);border:1px solid var(--line);background:var(--surface);transition:background-color 160ms var(--ease),transform 120ms var(--ease)}
+.btn:hover{background:var(--tint);color:var(--ink)}
+.btn:active{transform:scale(0.97)}
+.btn svg{width:16px;height:16px}
+.btn.on{color:var(--ink);background:var(--tint)}
+.srch{width:100%;font-size:16px;padding:0 14px;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.srch::placeholder{color:var(--ink3)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}
+.chip{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);font-size:14px;font-weight:500;color:var(--ink2);background:var(--surface)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.list{margin-top:10px}
+.row{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid var(--line);min-height:76px}
+.row:last-child{border-bottom:0}
+.th{position:relative;width:60px;height:60px;border-radius:14px;overflow:hidden;flex:none;background:#111}
+.th svg,.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.row h3{font-size:16.5px;letter-spacing:-0.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row small{display:block;color:var(--ink2);font-size:13.5px;margin-top:2px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.empty{color:var(--ink2);padding:24px 0;text-align:center}
+.sec{font-size:18px;margin-top:24px}
+.sub2{color:var(--ink2);font-size:15px;margin:4px 0 12px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.tpk{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px 6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-weight:500;font-size:14.5px;text-align:left;color:var(--ink3);transition:border-color 160ms var(--ease),color 160ms var(--ease)}
+.tpk.on{color:var(--ink);border-color:var(--ink3)}
+.tpk em{margin-left:auto;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line);flex:none}
+.tpk.on em{border:5px solid var(--ink)}
+.srow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.srow:last-child{border-bottom:0}
+.srow .mn{flex:1}.srow b{display:block;font-weight:600}.srow small{color:var(--ink2);font-size:13.5px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none}
+.dot.ok{background:var(--okl)}.dot.no{background:var(--nol)}
+.sw{position:relative;width:46px;height:28px;border-radius:99px;background:var(--line);flex:none;transition:background-color 160ms var(--ease)}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.25);transition:transform 160ms var(--ease)}
+.sw[aria-checked=true]{background:var(--acc)}.sw[aria-checked=true]::after{transform:translateX(18px)}
+.x{width:40px;height:40px;border-radius:9px;display:grid;place-items:center;color:var(--ink2)}
+.x:hover{background:var(--tint)}
+.sheet{position:fixed;inset:0;background:color-mix(in oklch,oklch(0.15 0.01 260) 55%,transparent);z-index:40;display:flex;justify-content:center;align-items:flex-end}
+.sheet .in{width:100%;max-width:640px;max-height:94vh;max-height:94dvh;overflow-y:auto;overscroll-behavior:contain;padding:12px max(12px,env(safe-area-inset-left,0px)) calc(16px + env(safe-area-inset-bottom,0px));animation:up 240ms var(--ease)}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+.sheet .x{position:sticky;top:10px;margin:0 10px -50px auto;background:var(--surface);border:1px solid var(--line);z-index:2}
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-block:4px}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;font-size:12.5px;font-weight:500;color:var(--ink3);border-radius:10px}
+.tab svg{width:21px;height:21px}
+.tab.on{color:var(--ink)}
+.gbar{height:2px;background:var(--line)}.gbar i{display:block;height:100%;width:0;background:var(--acc);transition:width 300ms var(--ease)}
+.mins{color:var(--ink3);font-weight:400}.mins::before{content:"\00b7";margin:0 6px 0 2px}
+.foot{color:var(--ink3);font-size:13.5px;margin-top:22px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="bar"><div class="wrap"><div class="word">curio</div><div class="stats"><span><b id="stk">0</b> day streak</span><span><b id="tdy">0</b>/3 read</span><button class="rf" id="rf" aria-label="Refresh the feed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div></div><div class="gbar" aria-hidden="true"><i id="gfill"></i></div></header>
+
+<main id="v-today">
+<div class="ptr" id="ptr">Pull to refresh</div>
+<div class="feed" id="feed" tabindex="0" aria-label="Curio feed, one story per screen. Scroll or use the arrow keys to move."><div class="sent" id="sent"></div></div>
+</main>
+
+<main class="wrap" id="v-explore" hidden>
+<div class="head"><h1>Explore</h1><p id="ecount"></p></div>
+<input class="srch" id="q" type="search" placeholder="Search stories" aria-label="Search stories">
+<div class="chips" id="chips"></div>
+<div class="list" id="list"></div>
+</main>
+
+<main class="wrap" id="v-topics" hidden>
+<div class="head"><h1>Sources</h1><p>Curio pulls fresh stories from these free public sources every time you open it. Turn any off to keep it out of your feed.</p></div>
+<div id="slistsrc"></div>
+<h3 class="sec">Classic curios</h3><p class="sub2">Hand-written lessons with a quiz, mixed in between the live stories.</p>
+<div class="tgrid" id="tgrid"></div>
+<p class="foot">Your saves, streak and quiz progress stay in this browser on this device.</p>
+</main>
+
+<main class="wrap" id="v-saved" hidden>
+<div class="head"><h1>Saved</h1><p>Stories you kept for later.</p></div>
+<div class="list" id="slist"></div>
+</main>
+
+<div class="sheet" id="sheet" hidden><div class="in"><button class="x" id="cls" aria-label="Close"><svg viewBox="0 0 20 20" width="16" height="16"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8"/></svg></button><div id="sbody"></div></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<nav class="tabs"><div class="wrap">
+<button class="tab on" data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="3.5" width="12" height="17" rx="2.5"/><path d="M9.5 9.5l5 2.5-5 2.5z" fill="currentColor"/></svg>Feed</button>
+<button class="tab" data-tab="explore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Explore</button>
+<button class="tab" data-tab="topics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><path d="M16.75 13.5v6.5M13.5 16.75H20"/></svg>Sources</button>
+<button class="tab" data-tab="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6.5 4h11v16l-5.5-3.8L6.5 20z"/></svg>Saved</button>
+</div></nav>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const TOP={Physics:'ph',Space:'sp',AI:'ai','Computer Science':'cs',Startups:'st',Science:'s',Psychology:'p',Marketing:'m',Business:'b',Economics:'e',History:'h',Language:'l',Astronomy:'sp',World:'b',Trending:'x',Tech:'cs',Research:'s',Featured:'l'};
+const EVER=['Physics','Space','AI','Computer Science','Startups','Science','Psychology','Marketing','Business','Economics','History','Language'];
+const C=[
+{"id": "n-dark", "t": "Physics", "ti": "Dark energy might be old physics", "h": "The force inside every proton may also be pushing the universe apart.", "b": ["Dark energy makes up roughly 70% of the universe's energy, and physicists have hunted its cause for almost 30 years. A team from the University of Sheffield and the University of British Columbia proposes it comes from quantum chromodynamics, the theory of the strong force that binds quarks into protons and neutrons.", "Their idea: the quantum vacuum's structure shifts as the universe expands, and that energy shift drives the acceleration, with no new particles needed. Tested against supernovae and the cosmic microwave background, it fit about as well as standard models. The authors stress it does not yet prove the vacuum is the source."], "u": "Sometimes the answer to a new mystery is hiding in physics we already know.", "q": "Which force do the researchers link to dark energy?", "o": ["Gravity", "The strong nuclear force", "Magnetism"], "a": 1, "s": "ScienceDaily", "d": "6 Dec 2026", "url": "https://www.sciencedaily.com/releases/2026/12/261201005902.htm", "fresh": true},
+{"id": "n-voy", "t": "Space", "ti": "One light-day from home", "h": "Voyager 1 is now so far away that its signals take 24 hours to reach us.", "b": ["On 18 November 2026, NASA's Voyager 1 became the first spacecraft to sit one light-day from Earth, about 25.9 billion km away. A command and its reply now take about two days.", "Launched in 1977, it crossed into interstellar space in 2012. Its nuclear power source loses about four watts a year, so engineers keep swapping devices for lower-power ones to keep its instruments running until at least summer 2027."], "u": "Careful engineering can keep a 1977 machine doing science half a century later.", "q": "How long does a signal now take to reach Voyager 1?", "o": ["About an hour", "About a day", "About a week"], "a": 1, "s": "ScienceDaily", "d": "20 Nov 2026", "url": "https://www.sciencedaily.com/releases/2026/11/261120075554.htm", "fresh": true},
+{"id": "n-moonpot", "t": "Space", "ti": "Potatoes in moon dirt", "h": "Fake lunar soil plus worm compost grew healthy spuds.", "b": ["Oregon State University researchers, funded by NASA, grew potatoes in five simulated lunar soils. On their own, the soils gave stunted plants with poorly developed roots.", "Mixing in 30% vermicompost, compost made by worms, let the potatoes grow as well as in Earth soil. They kept their nutritional quality, with no significant rise in natural toxins called glycoalkaloids."], "u": "Living organic matter, not just minerals, is what turns dirt into farmland.", "q": "What made the lunar soil work?", "o": ["Extra water", "30% worm compost", "Brighter light"], "a": 1, "s": "ScienceDaily", "d": "1 Dec 2026", "url": "https://www.sciencedaily.com/releases/2026/12/261201005903.htm", "fresh": true},
+{"id": "n-lock", "t": "History", "ti": "A 1583 lock, opened by X-ray", "h": "CT scans cracked a shipwreck padlock's code without touching it.", "b": ["The Ann Francis wrecked on Margam Beach near Port Talbot, Wales, on 28 December 1583. A metal detectorist found its treasure, including a brass combination padlock lying near Spanish silver coins.", "Researchers from Cardiff University and Museum Wales used high-resolution micro-CT scans to see how the notches inside lined up with the letters. The four-letter code was ANCE."], "u": "Non-destructive imaging lets us read history without breaking it.", "q": "What was the padlock's code?", "o": ["ANNE", "ANCE", "LOCK"], "a": 1, "s": "ScienceDaily", "d": "5 Dec 2026", "url": "https://www.sciencedaily.com/releases/2026/12/261201005910.htm", "fresh": true},
+{"id": "n-birds", "t": "History", "ti": "The tiniest Ice Age birds", "h": "Two 40,000-year-old ivory carvings, each about 2 cm long.", "b": ["Archaeologists from the University of Tübingen found two mammoth-ivory bird figurines in Hohle Fels Cave in southwest Germany. They are about 40,000 years old and weigh just 1.3 and 0.7 grams.", "They are the smallest figurines known from that period. One seems to show a bird, possibly a ptarmigan, tending its eggs, and the other spreads its wings. Unlike the stiff poses of other carvings from the region, they capture behaviour, a sign of close watching."], "u": "Our ancestors were sharp observers of nature long before writing existed.", "q": "What were the birds carved from?", "o": ["Wood", "Mammoth ivory", "Clay"], "a": 1, "s": "ScienceDaily", "d": "5 Dec 2026", "url": "https://www.sciencedaily.com/releases/2026/12/261201010146.htm", "fresh": true},
+{"id": "n-sucker", "t": "Science", "ti": "Fish from the 1800s, still swimming", "h": "Some blue suckers in Montana are about 130 years old.", "b": ["Scientists aged nearly 50 blue suckers from Montana's Upper Missouri River by counting yearly rings in their ear stones, then checked the ages against radiocarbon left by mid-20th-century nuclear bomb tests.", "The oldest was about 130, against a previous estimated maximum of about 40, and over 60% were older than 90. Young fish have become very rare, and breeding appears to have declined since dams went up in the mid-1900s."], "u": "A population can look healthy while it is all grandparents and no children.", "q": "How were the ages confirmed?", "o": ["DNA tests", "Bomb radiocarbon dating", "Counting scales"], "a": 1, "s": "ScienceDaily", "d": "4 Dec 2026", "url": "https://www.sciencedaily.com/releases/2026/12/261201200715.htm", "fresh": true},
+{"id": "n-gor", "t": "Science", "ti": "Gorillas built a living ladder", "h": "Two sisters teamed up to beat an electric fence.", "b": ["At Ramat Gan Safari in Israel, half-sisters Amelia and Lisha, western lowland gorillas, faced a tree ringed by an electric barrier. Lisha crouched on a rock and Amelia climbed onto her back to reach a branch about 4.5 metres up.", "Nobody trained them. Tel Aviv University researchers recorded it three times, in 2021, 2024 and 2025. They call this kind of role-based cooperation rare, but note that two gorillas and three events are a small sample."], "u": "Cooperation can solve problems that no single brain or body can.", "q": "How did the gorillas reach the branch?", "o": ["They threw a stick", "One climbed on the other's back", "They broke the fence"], "a": 1, "s": "ScienceDaily", "d": "3 Dec 2026", "url": "https://www.sciencedaily.com/releases/2026/11/261130075010.htm", "fresh": true},
+{"id": "n-exer", "t": "Psychology", "ti": "A bike ride or a nap?", "h": "After a sleepless night, 20 minutes of cycling protected memory like a nap.", "b": ["McGill University kept 54 young adults awake for 30 hours. One group cycled hard for 20 minutes, one napped for 90 minutes and one did neither. All then saw a set of images and were tested three days later.", "The cyclists and the nappers both scored about 22% higher than the control group. Brain recordings suggest the nap restored capacity while exercise helped the brain use what was left more efficiently. The researchers stress exercise does not replace sleep."], "u": "Short on sleep before learning something? A brisk 20 minutes may help it stick.", "q": "How much better did both groups score than the control group?", "o": ["About 5%", "About 22%", "About 60%"], "a": 1, "s": "ScienceDaily", "d": "5 Dec 2026", "url": "https://www.sciencedaily.com/releases/2026/11/261129061059.htm", "fresh": true},
+{"id": "n-radar", "t": "AI", "ti": "AI caught every kidney cancer", "h": "In a real UK screening trial, it flagged all 13 confirmed cases.", "b": ["A Cambridge-led deep learning system called RADAR read low-dose CT scans, taken without contrast dye, from nearly 4,000 people in a UK kidney cancer screening trial.", "It flagged all 13 cancers that were later confirmed, a sensitivity of 100%, after training on 1,300 CT scans. The study was published in Nature Health in early December 2026."], "u": "Catching every case is half the job: in screening, false alarms matter too.", "q": "How many confirmed cancers did RADAR miss?", "o": ["None", "Two", "Five"], "a": 0, "s": "AI Weekly", "d": "5 Dec 2026", "url": "https://aiweekly.co/alerts/cambridges-radar-ai-detects-all-13-confirmed-kidney-cancers-in-real-4000-person", "fresh": true},
+{"id": "n-dc", "t": "Computer Science", "ti": "The hidden cost of the cloud", "h": "MIT links US data-centre power to about 650 early deaths in 2023.", "b": ["MIT researchers traced which power plants ramp up to feed US data centres, then modelled the air pollution they release. They estimate about 650 premature deaths in 2023: 513 from fine particles and 137 from smog.", "The harm does not land where the servers are. Northern Virginia and Texas use much of the power, but the per-person toll was highest in Iowa, Nevada, South Dakota and Kansas. Virginia's demand is partly met by older, dirtier Ohio Valley plants, and farm ammonia helps fine particles form in the Midwest."], "u": "Every click has a physical footprint, often far from where you are.", "q": "Where was the per-person toll highest?", "o": ["Northern Virginia", "Midwestern states like Iowa", "California"], "a": 1, "s": "ScienceDaily", "d": "5 Dec 2026", "url": "https://www.sciencedaily.com/releases/2026/11/261130075012.htm", "fresh": true},
+{"id": "n-viktor", "t": "Startups", "ti": "$2 billion in ten months", "h": "An \"AI employee\" startup hit a $2B valuation ten months after launch.", "b": ["viktor.com, started by former Meta engineers Peter Albert and Fryd Wiatrowski, raised $100M at a $2B valuation in a round led by DST Global, announced on 7 December 2026. It hit $50M in annualised revenue in September, seven months after launch.", "Its AI works inside team chat, plans and carries out tasks, and asks for approval before irreversible steps like spending money. The company has just over 50 staff, and its ten engineers ship more than 3,000 code changes a week, with the AI writing the code."], "u": "Small teams with AI leverage can now grow at a pace that once took hundreds of people.", "q": "How long after launch did it reach $50M in annualised revenue?", "o": ["Seven months", "Two years", "Five years"], "a": 0, "s": "The Next Web", "d": "7 Dec 2026", "url": "https://thenextweb.com/news/viktor-ai-employee-100m-series-b-2b-valuation-dst-global", "fresh": true},
+{"id": "n-human", "t": "Business", "ti": "The right to a human", "h": "From 2027, big firms must get Californians a real person within 15 minutes.", "b": ["California's AB 1609 takes effect on 1 January 2027. Companies with at least $500 million in annual revenue doing business there must connect a customer to a human agent within 15 minutes of a request, or schedule one within one business day.", "Chatbots may not pretend to be human and must clearly say they are AI. Fines run up to $5,000 for a first violation and up to $10,000 for each one after that."], "u": "As AI support spreads, reaching a human is becoming a selling point and, in California, a legal right.", "q": "How quickly must a human agent be connected under AB 1609?", "o": ["Within 15 minutes", "Within 24 hours", "Within a week"], "a": 0, "s": "AI Weekly", "d": "5 Dec 2026", "url": "https://aiweekly.co/alerts/california-ab-1609-gives-customers-a-right-to-a-human-agent", "fresh": true},
+{id:'gps',t:'Physics',ti:'Your phone needs Einstein',h:'GPS would drift kilometres a day without relativity.',b:['GPS satellites move fast, so special relativity slows their clocks by about 7 microseconds a day. They sit higher in Earth\'s weaker gravity, so general relativity speeds them up by about 45.','The net: satellite clocks run about 38 microseconds a day fast. Uncorrected, position errors would grow by roughly 10 km every day.'],u:'Abstract theory often becomes everyday infrastructure decades later.',q:'Net, do GPS satellite clocks run fast or slow?',o:['Slow','Fast','Exactly on time'],a:1},
+{id:'empty',t:'Physics',ti:'You are mostly empty space',h:'If an atom were a stadium, the nucleus would be a marble.',b:['Almost all of an atom\'s mass sits in its tiny nucleus. The electrons occupy a region about 100,000 times wider.','You never truly "touch" anything: electrons repel each other electromagnetically long before atoms meet.'],u:'Everyday intuition is a poor guide at very small scales.',q:'Where is most of an atom\'s mass?',o:['In the electrons','In the nucleus','Spread evenly'],a:1},
+{id:'sun8',t:'Space',ti:'Sunlight is 8 minutes old',h:'Every time you look up, you are looking into the past.',b:['Light takes about 8 minutes 20 seconds to travel the 150 million km from the Sun to Earth.','Light from the nearest star beyond the Sun, Proxima Centauri, is over 4 years old when it reaches you.'],u:'The speed of light is fast but finite, it limits communication across space.',q:'How old is the sunlight reaching you?',o:['Instant','About 8 minutes','About 8 hours'],a:1},
+{id:'attn',t:'AI',ti:'The paper behind ChatGPT',h:'Eight Google researchers, one 2017 paper, a new era.',b:['"Attention Is All You Need" (2017) introduced the Transformer, a model that weighs how every word relates to every other word at once.','It trained faster than older models that read word by word. The "T" in GPT stands for Transformer.'],u:'Breakthroughs often come from simplifying, not adding complexity.',q:'What does the "T" in GPT stand for?',o:['Turing','Transformer','Token'],a:1},
+{id:'perc',t:'AI',ti:'The 1958 machine that would "walk and talk"',h:'AI hype is older than you think.',b:['In 1958, Frank Rosenblatt unveiled the perceptron, an early neural network. The New York Times reported the Navy expected it to one day walk, talk, see and be conscious.','A 1969 book by Minsky and Papert showed its limits, and funding dried up, part of what is called an "AI winter."'],u:'Big ideas can be early, not wrong. Neural networks came back decades later.',q:'Who built the perceptron?',o:['Alan Turing','Frank Rosenblatt','Geoffrey Hinton'],a:1},
+{id:'bug',t:'Computer Science',ti:'The first actual bug',h:'In 1947, a real moth broke a computer.',b:['Operators of Harvard\'s Mark II computer found a moth stuck in a relay and taped it into the logbook: "First actual case of bug being found."','Engineers already said "bug" for glitches, Edison used it in the 1870s, but the moth, linked to Grace Hopper\'s team, made it famous.'],u:'Good stories make terms stick, even when the history is more complicated.',q:'What was found in the Mark II?',o:['A beetle','A moth','A mouse'],a:1},
+{id:'pnp',t:'Computer Science',ti:'The $1 million question',h:'Is checking a solution as easy as finding one?',b:['P vs NP asks whether every problem whose answer can be checked quickly can also be solved quickly. A finished Sudoku is easy to check; solving it is harder.','It is one of the Clay Institute\'s Millennium Prize Problems, with $1 million for a proof. It remains unsolved.'],u:'Much of modern encryption relies on some problems being hard to solve but easy to check.',q:'Is P vs NP solved?',o:['Yes, P = NP','Yes, P ≠ NP','No, still open'],a:2},
+{id:'cereal',t:'Startups',ti:'Airbnb sold cereal to survive',h:'When investors said no, the founders got creative.',b:['In 2008, with little money, Airbnb\'s founders designed election-themed cereal boxes, "Obama O\'s" and "Cap\'n McCain\'s," and sold them for $40 each.','They raised about $30,000. Y Combinator\'s Paul Graham later said that scrappiness convinced him to back them.'],u:'Investors often bet on founder determination as much as the idea.',q:'What did Airbnb\'s founders sell?',o:['T-shirts','Cereal boxes','Coffee mugs'],a:1},
+{id:'scale',t:'Startups',ti:'Do things that don\'t scale',h:'The best startups start with manual work.',b:['In a 2013 essay, Paul Graham argued that early startups should recruit users by hand and over-serve them.','Stripe\'s founders were known for the "Collison installation": instead of saying "I\'ll send you a link," they set it up on your laptop right there.'],u:'Early on, depth with a few users beats reach with many.',q:'What was the "Collison installation"?',o:['A server rack','Setting Stripe up for users on the spot','A pricing model'],a:1},
+{id:'cobra',t:'Economics',ti:'The cobra effect',h:'Incentives can backfire spectacularly.',b:['A famous story says British-ruled Delhi paid for dead cobras, so people bred cobras for cash. It may be apocryphal.','A documented case: in 1902, French Hanoi paid per rat tail. Officials soon saw tailless rats running free, people were breeding them.'],u:'People optimise for what you measure, not what you meant.',q:'What happened in Hanoi\'s rat bounty?',o:['Rats vanished','People bred rats for tails','Nobody took part'],a:1},
+{id:'tardi',t:'Science',ti:'The animal that survived space',h:'Tardigrades shrug off vacuum and radiation.',b:['Tardigrades, or water bears, are under a millimetre long. They can dry out into a dormant state and survive extreme cold, heat and pressure.','In 2007, some survived exposure to the vacuum of space on a satellite mission and later reproduced.'],u:'Life is tougher and stranger than we assume, key for the search for life elsewhere.',q:'What are tardigrades also called?',o:['Water bears','Sea mice','Moss fleas'],a:0},
+{id:'peni',t:'Science',ti:'The mould that saved millions',h:'A messy lab bench led to penicillin.',b:['In 1928, Alexander Fleming returned from holiday and noticed mould had killed bacteria on one of his culture plates.','It took until the 1940s for Florey, Chain and their team to make penicillin a usable medicine.'],u:'Discovery needs both noticing the odd result and the long work of making it useful.',q:'What did Fleming notice?',o:['Mould killing bacteria','Bacteria eating mould','A new virus'],a:0},
+{id:'decoy',t:'Marketing',ti:'The decoy that sells the deal',h:'Why a price nobody picks can still change what everyone buys.',b:['The Economist once offered web-only for $59, print-only for $125, and print + web for $125. Nobody wants print-only at the same price as both, and that is the point.','When Dan Ariely tested it with students, 84% picked print + web. Remove the useless print-only option and most switched to the cheap web plan.'],u:'Add a third option that makes your preferred plan look like the obvious bargain.',q:'What did removing the "print-only" option do?',o:['Nothing changed','Most people switched to web-only','Everyone chose print-only'],a:1},
+{id:'anchor',t:'Marketing',ti:'The $429 bread maker',h:'A product that barely sold made its cheaper sibling a hit.',b:['Williams-Sonoma sold a $279 bread maker that moved slowly. Then it added a bigger $429 model.','Few bought the expensive one, but sales of the $279 machine reportedly almost doubled. Next to $429, $279 suddenly looked sensible.'],u:'Show a premium tier first. It sets the reference point for everything after it.',q:'This effect is called…',o:['Anchoring','The halo effect','Loss aversion'],a:0},
+{id:'jam',t:'Psychology',ti:'Too much jam',h:'More choice can mean fewer sales.',b:['In a 2000 study, a supermarket stand showed either 24 or 6 jams. The big display drew more visitors, but about 30% of those who saw 6 jams bought one, versus around 3% at the 24-jam table.','Later studies found the effect varies a lot, so it is a tendency, not a law. It is strongest when options are hard to compare.'],u:'Cut your offer to a few clear choices and highlight a "most popular" one.',q:'Which display sold more jam?',o:['24 jams','6 jams','They sold the same'],a:1},
+{id:'zeig',t:'Psychology',ti:'Unfinished business',h:'Your brain keeps open loops on a nagging loop.',b:['Psychologist Bluma Zeigarnik noticed waiters remembered unpaid orders far better than settled ones. Incomplete tasks stay "active" in memory.','That is why cliffhangers work, and why a profile meter at 80% nags you to finish it.'],u:'Show progress bars and "you are 2 steps away" messages to pull people back.',q:'Who noticed this effect with waiters?',o:['Bluma Zeigarnik','Daniel Kahneman','Robert Cialdini'],a:0},
+{id:'ikea',t:'Psychology',ti:'The IKEA effect',h:'We love what we help build.',b:['In 2011, researchers found people valued furniture they had assembled themselves much more than identical pre-built pieces, and would pay more for it.','A popular story says cake mixes sold better once bakers had to add an egg. It is likely a myth, but the real research supports the idea.'],u:'Let customers customise, set up or create something. Effort builds attachment.',q:'Why do we overvalue things we assemble?',o:['They are cheaper','Our effort makes them feel like ours','They are better made'],a:1},
+{id:'towel',t:'Marketing',ti:'The towel that copied the room',h:'People follow people like them.',b:['Hotels asked guests to reuse towels "for the environment." Researchers tried a different card: most guests who stayed in this room reused their towels.','The specific, similar-people message beat the green message by a wide margin. That is social proof, as described by Robert Cialdini.'],u:'Use specific social proof: "12,000 marketers in India use this," not "loved by many."',q:'Which message worked best?',o:['Save the planet','Most guests in this room reused','Towels cost money'],a:1},
+{id:'cookie',t:'Psychology',ti:'Two cookies in a jar',h:'Scarce things taste better, literally.',b:['In a 1975 study, people rated identical cookies. Cookies from a jar holding 2 were rated more desirable than cookies from a jar holding 10.','They were liked even more when the jar had just gone from 10 to 2, as if others were snapping them up.'],u:'Honest scarcity, limited seats, real deadlines, raises desire. Fake scarcity destroys trust.',q:'Which cookies were rated higher?',o:['From a full jar','From a nearly empty jar','No difference'],a:1},
+{id:'peak',t:'Psychology',ti:'Endings write the memory',h:'You remember the peak and the end, not the average.',b:['Daniel Kahneman found people judge an experience mostly by its most intense moment and how it ends, the peak-end rule.','In one study, people preferred a longer painful experience if its final part was a little less painful.'],u:'Design a great finish: a thank-you note, a surprise in the box, a satisfying "done" screen.',q:'What does the peak-end rule say we remember most?',o:['The average moment','The peak and the end','The first moment'],a:1},
+{id:'expo',t:'Psychology',ti:'Familiar feels good',h:'Seeing something again makes you like it more.',b:['Robert Zajonc showed people made-up words and symbols. The more often they saw one, the more they liked it, even without remembering seeing it.','This mere-exposure effect is why consistent logos, colours and jingles matter.'],u:'Be consistent and show up often. Repetition builds liking before people decide to buy.',q:'What builds liking in the mere-exposure effect?',o:['Discounts','Repeated exposure','Celebrity faces'],a:1},
+{id:'loss',t:'Psychology',ti:'Losses hurt twice as much',h:'People work harder to avoid losing than to gain.',b:['Kahneman and Tversky found losing something feels roughly twice as painful as gaining the same thing feels good.','This loss aversion powers free trials ("don\'t lose your data") and streaks you never want to break.'],u:'Frame benefits as things people keep or might lose, not only things they get.',q:'Roughly how much stronger do losses feel than gains?',o:['About the same','About twice','Ten times'],a:1},
+{id:'avis',t:'Marketing',ti:'We are number two',h:'Admitting a weakness became a winning slogan.',b:['In 1962, car-rental firm Avis was behind Hertz. Agency DDB turned it into the line "We\'re No. 2. We try harder."','Owning second place made the promise believable and gave Avis a clear position in customers\' minds.'],u:'Do not claim to be the best at everything. Own one honest, specific position.',q:'Who was Avis behind?',o:['Hertz','Enterprise','Budget'],a:0},
+{id:'lemon',t:'Marketing',ti:'The ad that called its car a lemon',h:'Imperfection can make you more likeable.',b:['In 1960, Volkswagen ran an ad with one word under a photo of its Beetle: "Lemon." The copy explained an inspector rejected it for a tiny blemish.','Psychologists call this the pratfall effect: a competent person who slips up becomes more likeable.'],u:'Show a small flaw or a behind-the-scenes mistake. It makes your strengths more believable.',q:'What does the pratfall effect say?',o:['Mistakes always hurt','Small flaws can make competent people more likeable','Flaws should be hidden'],a:1},
+{id:'milk',t:'Marketing',ti:'Got milk?',h:'Selling milk by taking it away.',b:['In 1993, agency Goodby Silverstein found people only thought about milk when they ran out.','So the ads showed people with a mouthful of cookies, and no milk. The deprivation strategy made "Got milk?" one of the best-known lines in advertising.'],u:'Show the pain of not having your product, not just the joy of having it.',q:'When did research say people think about milk?',o:['At breakfast','When they run out','When it is on sale'],a:1},
+{id:'charm',t:'Marketing',ti:'Why $39 beats $34',h:'The left digit does the heavy lifting.',b:['In a catalogue test, the same dress was priced at $34, $39 and $44. The $39 version sold the most, even more than the cheaper one.','Prices ending in 9 signal "deal," and we read the left digit first.'],u:'Test prices like 99 or 499. Use round numbers when you want to signal premium quality.',q:'Which price sold the most?',o:['$34','$39','$44'],a:1},
+{id:'hotmail',t:'Business',ti:'The P.S. that grew Hotmail',h:'A single line turned every email into an ad.',b:['When Hotmail launched in 1996, every email sent ended with "P.S. I love you. Get your free email at Hotmail."','Each message recruited new users, and Hotmail grew to millions of users within its first year and a half.'],u:'Build sharing into the product itself, so using it spreads it.',q:'What made Hotmail spread?',o:['TV ads','A line in every email','Paid influencers'],a:1},
+{id:'michelin',t:'Marketing',ti:'Tyres that sold restaurants',h:'The Michelin Guide was content marketing in 1900.',b:['Michelin brothers André and Édouard published a free guide for French drivers in 1900, with maps, mechanics and places to eat.','More driving meant more tyres sold. The guide became the world\'s most famous restaurant rating.'],u:'Create content your customer truly needs, even when it is not about your product.',q:'Why did a tyre company make a food guide?',o:['To open restaurants','To get people driving more','A legal requirement'],a:1},
+{id:'milkshake',t:'Business',ti:'The milkshake job',h:'People do not buy products, they hire them.',b:['Clayton Christensen\'s team studied why a fast-food chain sold milkshakes early in the morning. Commuters "hired" a thick shake to make a long, boring drive less dull and keep them full.','The competitor was not other shakes, but bananas, bagels and boredom.'],u:'Ask: what job is the customer hiring my product to do? Market to that job.',q:'What was the morning milkshake really competing with?',o:['Other milkshakes','Bananas, bagels and boredom','Coffee prices'],a:1},
+{id:'because',t:'Psychology',ti:'The magic of "because"',h:'Giving a reason, almost any reason, works.',b:['In a 1978 study, people asked to cut in line at a copier. "Excuse me, may I use the machine?" worked 60% of the time.','"…because I have to make copies", no real reason at all, worked 93% of the time.'],u:'Always give a reason in your copy: "Join today because the price rises Friday."',q:'How often did the empty "because" reason work?',o:['60%','75%','93%'],a:2},
+{id:'banner',t:'Business',ti:'The first banner ad',h:'In 1994, people clicked ads out of curiosity.',b:['The first web banner ran on HotWired in 1994 for AT&T: "Have you ever clicked your mouse right here? You will."','It is widely reported to have been clicked by 44% of viewers. Today\'s typical banner gets well under 1%.'],u:'Novelty is powerful but fades fast. Keep testing new formats and creatives.',q:'Who was the advertiser on the first banner ad?',o:['IBM','AT&T','Apple'],a:1},
+{id:'diamond',t:'History',ti:'A diamond is forever',h:'Four words that created a tradition.',b:['In 1947, copywriter Frances Gerety at agency N.W. Ayer wrote "A diamond is forever" for De Beers.','The line tied diamonds to everlasting love and helped make diamond engagement rings a near-universal custom.'],u:'Great brands attach themselves to a meaning or ritual, not just a product.',q:'Who wrote the line?',o:['Frances Gerety','David Ogilvy','Coco Chanel'],a:0},
+{id:'cleo',t:'History',ti:'Cleopatra and the Moon',h:'Time is deeper than it feels.',b:['The Great Pyramid of Giza was built around 2560 BC. Cleopatra lived from 69 to 30 BC.','So Cleopatra lived closer in time to the 1969 Moon landing than to the building of the Great Pyramid.'],u:'Surprising comparisons make facts stick. Use them in headlines.',q:'Which event is closer in time to Cleopatra?',o:['The Great Pyramid','The Moon landing'],a:1},
+{id:'octo',t:'Science',ti:'Three hearts, blue blood',h:'The octopus is wonderfully strange.',b:['An octopus has three hearts: two pump blood through the gills, one through the body.','Its blood is blue because it uses copper-based haemocyanin to carry oxygen instead of our iron-based haemoglobin.'],u:'Strange-but-true facts earn attention. Lead with the surprise, then explain.',q:'Why is octopus blood blue?',o:['It uses copper to carry oxygen','It is very cold','It has no oxygen'],a:0},
+{id:'brain',t:'Science',ti:'The hungry brain',h:'2% of your weight, 20% of your energy.',b:['Your brain is about 2% of your body weight but uses around 20% of the energy your body burns at rest.','That is one reason we take mental shortcuts, thinking is expensive.'],u:'Make choices easy. A tired, busy brain picks the simplest option.',q:'How much of resting energy does the brain use?',o:['About 2%','About 20%','About 50%'],a:1},
+{id:'sky',t:'Science',ti:'Why the sky is blue',h:'Air scatters blue light more than red.',b:['Sunlight holds every colour. Molecules in the air scatter shorter wavelengths like blue much more than red, this is Rayleigh scattering.','At sunset, light travels through more air, the blue scatters away, and reds and oranges remain.'],u:'Explaining "why" makes people trust you more. Teach, do not just tell.',q:'What scatters more in the air?',o:['Red light','Blue light','Both equally'],a:1},
+{id:'ok',t:'Language',ti:'How "OK" was born',h:'The world\'s most used word began as a joke.',b:['In 1839, the Boston Morning Post printed "o.k." as a jokey abbreviation of "oll korrect," a deliberate misspelling of "all correct."','It spread through an 1840 election campaign and the telegraph, and now it is understood almost everywhere.'],u:'Catchy, short names spread. A campaign can turn a word into a habit.',q:'What did "OK" originally stand for?',o:['Oll korrect','Only kidding','Order kept'],a:0},
+{id:'banana',t:'Science',ti:'Bananas are berries',h:'Strawberries, botanically, are not.',b:['In botany, a berry grows from one flower with one ovary and has seeds inside. Bananas, tomatoes and grapes qualify.','Strawberries carry their seeds outside, so botanists do not call them true berries.'],u:'Categories are human labels. Reframing a category can reposition a product.',q:'Which is a true berry?',o:['Strawberry','Banana','Raspberry'],a:1}
+];
+
+const glyph=k=>({
+ph:'<circle r="4.5"/><ellipse rx="17" ry="6.5" fill="none" stroke-width="2.6"/><ellipse rx="17" ry="6.5" fill="none" stroke-width="2.6" transform="rotate(60)"/><ellipse rx="17" ry="6.5" fill="none" stroke-width="2.6" transform="rotate(-60)"/>',
+sp:'<circle r="9"/><ellipse rx="18" ry="5.5" fill="none" stroke-width="2.6" transform="rotate(-20)"/>',
+ai:'<rect x="-10" y="-10" width="20" height="20" rx="4"/><path d="M-5-16v6M5-16v6M-5 10v6M5 10v6M-16-5h6M-16 5h6M10-5h6M10 5h6" fill="none" stroke-width="2.6"/>',
+cs:'<path d="M-6-13l-9 13 9 13M6-13l9 13-9 13" fill="none" stroke-width="3.6"/>',
+st:'<path d="M0-17c8 6 8 17 4 25h-8c-4-8-4-19 4-25z"/><path d="M-4 8l-7 7M4 8l7 7" fill="none" stroke-width="3"/>',
+e:'<circle r="14" fill="none" stroke-width="3"/><path d="M0-9v18M5-5c-2-3-10-3-10 1s10 2 10 6-8 4-10 1" fill="none" stroke-width="2.6"/>',
+m:'<path d="M-14 5l17-9v24L-14 11z"/><rect x="4" y="-6" width="9" height="17" rx="2"/>',
+p:'<circle r="14" fill="none" stroke-width="3"/><path d="M-5-3a5 5 0 0 1 10 0c0 5-5 4-5 8" fill="none" stroke-width="3"/><circle cy="10" r="2"/>',
+s:'<path d="M-7-15h14M-4-15v9l-11 19h30L4-6v-9z"/>',
+h:'<path d="M-14 14h28M-10 14V-3M0 14V-3M10 14V-3M-16-3h32L0-15z"/>',
+b:'<path d="M-15 13L-6 2l6 6 13-15" fill="none" stroke-width="3.6"/><path d="M6-8h8v8z"/>',
+l:'<path d="M-15-11h30v19H-2l-8 7v-7h-5z"/>',
+x:'<path d="M0-16l4 11 11 4-11 4-4 11-4-11-11-4 11-4z"/>'}[k]||'<circle r="11"/>');
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const gl=t=>`<span class="gl" aria-hidden="true"><svg viewBox="-20 -20 40 40" fill="currentColor" stroke="currentColor" stroke-linejoin="round">${glyph(TOP[t]||'x')}</svg></span>`;
+const ic={save:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6.5 4h11v16l-5.5-3.8L6.5 20z"/></svg>',listen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5zM15.5 9a4 4 0 0 1 0 6"/></svg>',share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 13v6h14v-6"/></svg>',deep:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg>'};
+
+/* Generated pictures: one scene per topic, varied by a seed from each curio's id */
+const hash=s=>{let h=2166136261;for(const ch of String(s)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const rng=s=>{let x=hash(s)||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296}};
+const PAL={ph:[238,276,30,18,188],sp:[232,264,12,22,30],ai:[176,206,22,12,152],cs:[160,214,11,17,138],st:[14,338,58,46,46],s:[186,214,32,22,52],p:[280,326,32,42,46],m:[38,12,54,46,196],b:[156,200,26,16,46],e:[40,20,44,26,48],h:[18,4,44,22,40],l:[222,266,46,32,48]};
+let AU=0;
+const f1=n=>Math.round(n*10)/10;
+const art=(c,mode)=>{const k=TOP[c.t]||'x',R=rng(c.id+'|'+c.t),u='a'+(++AU);
+const p=PAL[k]||(()=>{const h=hash(c.t||c.id)%360;return [h,(h+40)%360,30,20,(h+180)%360]})();
+const j=(R()-.5)*16,hA=p[0]+j,hB=p[1]+j,A=`hsl(${p[4]} 95% 64%)`,A2=`hsl(${p[4]} 90% 78%)`,W=`hsl(${hA} 70% 96%)`,D=`hsl(${hB} 60% ${Math.max(6,p[3]-8)}%)`;
+const vb=mode==='slide'?'0 40 400 390':'0 0 400 300';
+let s=`<svg viewBox="${vb}" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><defs><linearGradient id="${u}g" gradientUnits="userSpaceOnUse" x1="0" y1="-250" x2="400" y2="650"><stop offset="0" stop-color="hsl(${hA} 72% ${p[2]}%)"/><stop offset="1" stop-color="hsl(${hB} 68% ${p[3]}%)"/></linearGradient><radialGradient id="${u}r"><stop offset="0" stop-color="${A2}"/><stop offset="1" stop-color="${A}" stop-opacity="0"/></radialGradient></defs><rect x="-1600" y="-1600" width="3600" height="3600" fill="url(#${u}g)"/>`;
+for(let i=0;i<3;i++)s+=`<circle cx="${f1(200+(R()-.5)*520)}" cy="${f1(170+(R()-.5)*420)}" r="${f1(90+R()*130)}" fill="${W}" opacity="${f1(.05+R()*.07)}"/>`;
+const n=/sp|ph|st|x|ai/.test(k)?60:22;
+for(let i=0;i<n;i++)s+=`<circle cx="${f1(-700+R()*1800)}" cy="${f1(-500+R()*1300)}" r="${f1(.6+R()*1.8)}" fill="${W}" opacity="${f1(.25+R()*.6)}"/>`;
+const pt=(rx,ry,t,a)=>{const x=rx*Math.cos(t),y=ry*Math.sin(t),c2=Math.cos(a),s2=Math.sin(a);return [f1(x*c2-y*s2),f1(x*s2+y*c2)]};
+const sc={
+ph:()=>{const rot=R()*60;let g=`<circle cx="200" cy="150" r="120" fill="url(#${u}r)" opacity=".55"/><g transform="translate(200 150)">`;[0,60,120].forEach(a=>{const ar=(a+rot)*Math.PI/180,q=pt(112,40,R()*6.283,ar);g+=`<ellipse rx="112" ry="40" transform="rotate(${f1(a+rot)})" fill="none" stroke="${W}" stroke-width="3.5" opacity=".9"/><circle cx="${q[0]}" cy="${q[1]}" r="15" fill="${A}" opacity=".3"/><circle cx="${q[0]}" cy="${q[1]}" r="7.5" fill="${A2}"/>`});return g+`<circle r="24" fill="${A}"/><circle r="13" fill="${W}"/></g>`},
+sp:()=>{const x=f1(200+(R()-.5)*50),r=72,rot=f1(-28+R()*20);return `<g transform="translate(${x} 160)"><ellipse rx="128" ry="26" transform="rotate(${rot})" fill="none" stroke="${A2}" stroke-width="7" opacity=".85"/><circle r="${r}" fill="${A}"/><circle r="${r}" fill="${D}" opacity=".45" transform="translate(26 22)" clip-path="url(#${u}c)"/><clipPath id="${u}c"><circle r="${r}" transform="translate(-26 -22)"/></clipPath><path d="M-128 0A128 26 0 0 0 128 0" transform="rotate(${rot})" fill="none" stroke="${A2}" stroke-width="7"/><path d="M-40 -30q30 -12 60 0M-55 5q40 -10 90 2" fill="none" stroke="${W}" stroke-width="5" opacity=".25" stroke-linecap="round"/></g><circle cx="${f1(90+R()*40)}" cy="${f1(70+R()*30)}" r="14" fill="${W}" opacity=".9"/>`},
+ai:()=>{const L=[[110,4],[200,5],[290,3]],P=L.map(([x,m])=>Array.from({length:m},(_,i)=>[x,150+(i-(m-1)/2)*44]));let g='';for(let a=0;a<2;a++)P[a].forEach(q=>P[a+1].forEach(w=>{const hot=R()<.22;g+=`<line x1="${q[0]}" y1="${q[1]}" x2="${w[0]}" y2="${w[1]}" stroke="${hot?A:W}" stroke-width="${hot?3.5:1.6}" opacity="${hot?1:.35}"/>`}));P.flat().forEach(q=>{const hot=R()<.35;g+=`<circle cx="${q[0]}" cy="${q[1]}" r="12" fill="${hot?A:D}" stroke="${hot?A2:W}" stroke-width="3"/>`});return `<circle cx="200" cy="150" r="130" fill="url(#${u}r)" opacity=".35"/>`+g},
+cs:()=>{let g=`<rect x="92" y="62" width="216" height="172" rx="16" fill="hsl(0 0% 0% / .42)" stroke="${W}" stroke-opacity=".45" stroke-width="2"/>`+[0,1,2].map(i=>`<circle cx="${112+i*16}" cy="82" r="5" fill="${i?W:A}" opacity="${i?.5:1}"/>`).join('');for(let i=0;i<7;i++){const ind=R()<.35?18:0,w=f1(36+R()*120);g+=`<rect x="${114+ind}" y="${104+i*17}" width="${w}" height="8" rx="4" fill="${i%3?W:A}" opacity="${i%3?.7:1}"/>`;if(R()<.5)g+=`<rect x="${f1(122+ind+w)}" y="${104+i*17}" width="${f1(14+R()*40)}" height="8" rx="4" fill="${A2}" opacity=".55"/>`}return g+`<rect x="114" y="${104+7*17}" width="12" height="14" fill="${A}"/>`},
+st:()=>{const rot=f1(28+R()*18);return `<path d="M40 300C110 260 130 220 175 180" fill="none" stroke="${W}" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round" opacity=".6"/><g transform="translate(205 140) rotate(${rot})"><path d="M-13 52Q0 120 13 52Z" fill="hsl(44 100% 60%)"/><path d="M-7 52Q0 92 7 52Z" fill="hsl(20 100% 70%)"/><path d="M-22 18L-46 62L-22 50ZM22 18L46 62L22 50Z" fill="${A}"/><path d="M0 -84C30 -52 32 10 22 52H-22C-32 10 -30 -52 0 -84Z" fill="${W}"/><circle cy="-18" r="14" fill="${D}" stroke="${A}" stroke-width="5"/></g>`},
+s:()=>{let b='';for(let i=0;i<9;i++)b+=`<circle cx="${f1(170+R()*60)}" cy="${f1(40+R()*170)}" r="${f1(3+R()*8)}" fill="${W}" opacity="${f1(.35+R()*.5)}"/>`;const lv=f1(165+R()*25);return `<circle cx="200" cy="200" r="120" fill="url(#${u}r)" opacity=".4"/><clipPath id="${u}f"><path d="M186 62h28v58l52 100q10 24-14 24H148q-24 0-14-24l52-100z"/></clipPath><rect x="100" y="${lv}" width="200" height="120" fill="${A}" clip-path="url(#${u}f)"/><rect x="100" y="${lv}" width="200" height="6" fill="${A2}" clip-path="url(#${u}f)"/><path d="M186 62h28v58l52 100q10 24-14 24H148q-24 0-14-24l52-100z" fill="none" stroke="${W}" stroke-width="6" stroke-linejoin="round"/><path d="M176 62h48" stroke="${W}" stroke-width="7" stroke-linecap="round"/>`+b},
+p:()=>{const ph0=R()*6.283;let pts=[];for(let t=0;t<=6.2*Math.PI;t+=.12){const r=4+t*5.4;pts.push(f1(200+r*Math.cos(t+ph0))+','+f1(150+r*Math.sin(t+ph0)))}let d='';for(let i=0;i<5;i++){const t=R()*6.2*Math.PI,r=4+t*5.4;d+=`<circle cx="${f1(200+r*Math.cos(t+ph0))}" cy="${f1(150+r*Math.sin(t+ph0))}" r="${f1(5+R()*5)}" fill="${A}"/>`}return `<circle cx="200" cy="150" r="125" fill="${D}" opacity=".35"/><polyline points="${pts.join(' ')}" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`+d},
+m:()=>{const rot=f1(-18+R()*14);return `<g transform="translate(180 150) rotate(${rot})"><path d="M75 -45Q102 0 75 45M98 -66Q134 0 98 66M121 -86Q166 0 121 86" fill="none" stroke="${W}" stroke-width="7" stroke-linecap="round" opacity=".75"/><path d="M-44 18l12 44h18l-8-40z" fill="${W}" opacity=".85"/><path d="M-62 -18L44 -58V58L-62 18Z" fill="${W}"/><ellipse cx="44" rx="13" ry="58" fill="${D}"/><rect x="-82" y="-22" width="24" height="44" rx="8" fill="${D}"/></g>`},
+b:()=>{let g='',tops=[];for(let i=0;i<5;i++){const h=f1(44+i*30+R()*22),x=104+i*42;tops.push([x+14,240-h-20]);g+=`<rect x="${x}" y="${f1(240-h)}" width="28" height="${h}" rx="5" fill="${i===4?A:W}" opacity="${i===4?1:.82}"/>`}const l=tops.map(q=>q.join(',')).join(' '),e=tops[4];return `<line x1="86" y1="241" x2="318" y2="241" stroke="${W}" stroke-width="3" opacity=".6"/>`+g+`<polyline points="${l}" fill="none" stroke="${A2}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M${e[0]-12} ${e[1]-6}l14 -6 -4 15z" fill="${A2}"/>`},
+e:()=>{let g=`<ellipse cx="200" cy="246" rx="140" ry="20" fill="${D}" opacity=".45"/>`;[135,200,265].forEach((x,si)=>{const n=3+Math.floor(R()*6)+(si===1?2:0);for(let k2=0;k2<n;k2++){const y=236-k2*13;g+=`<ellipse cx="${x}" cy="${y+6}" rx="34" ry="11" fill="hsl(36 70% 32%)"/><ellipse cx="${x}" cy="${y}" rx="34" ry="11" fill="${k2===n-1?A2:A}" stroke="hsl(36 70% 32%)" stroke-width="1.5"/>`}});return g},
+h:()=>{const sx=f1(200+(R()-.5)*120);let g=`<circle cx="${sx}" cy="118" r="78" fill="${A}" opacity=".92"/><rect x="-1600" y="246" width="3600" height="2000" fill="${D}" opacity=".7"/><path d="M106 110L200 60L294 110Z" fill="${W}"/><rect x="110" y="110" width="180" height="14" fill="${W}"/>`;for(let i=0;i<5;i++)g+=`<rect x="${122+i*36}" y="128" width="18" height="94" fill="${W}" opacity=".93"/>`;return g+`<rect x="102" y="222" width="196" height="12" fill="${W}"/><rect x="92" y="234" width="216" height="12" fill="${W}" opacity=".85"/>`},
+l:()=>{const W2=['अ','語','ñ','Ω','ب','ß'],w=W2[Math.floor(R()*W2.length)];return `<rect x="88" y="70" width="150" height="92" rx="26" fill="${W}"/><path d="M120 160l-14 30 38-28z" fill="${W}"/><text x="163" y="132" font-size="48" font-weight="800" text-anchor="middle" fill="${D}" font-family="Geist,system-ui,sans-serif">Aa</text><rect x="172" y="146" width="140" height="88" rx="26" fill="${A}"/><path d="M282 232l16 28-38-26z" fill="${A}"/><text x="242" y="206" font-size="46" font-weight="800" text-anchor="middle" fill="${D}" font-family="Geist,system-ui,sans-serif">${w}</text>`},
+x:()=>{const st4=(x,y,r,f,o)=>`<path d="M${x} ${y-r}Q${x+r*.16} ${y-r*.16} ${x+r} ${y}Q${x+r*.16} ${y+r*.16} ${x} ${y+r}Q${x-r*.16} ${y+r*.16} ${x-r} ${y}Q${x-r*.16} ${y-r*.16} ${x} ${y-r}Z" fill="${f}" opacity="${o}"/>`;let g=`<circle cx="200" cy="150" r="120" fill="url(#${u}r)" opacity=".5"/><circle cx="200" cy="150" r="96" fill="none" stroke="${W}" stroke-width="2" opacity=".35"/>`+st4(200,150,84,W,1);for(let i=0;i<4;i++)g+=st4(f1(110+R()*180),f1(70+R()*160),f1(10+R()*16),A2,.9);return g}};
+return s+(sc[k]||sc.x)()+'</svg>'};
+/* ---------- helpers ---------- */
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const strip=s=>{if(!s)return '';const d=new DOMParser().parseFromString(String(s),'text/html');return (d.body.textContent||'').replace(/\s+/g,' ').trim()};
+const clip=(s,n)=>{s=String(s||'').trim();if(s.length<=n)return s;const c=s.slice(0,n);const i=c.lastIndexOf(' ');return (i>n*.6?c.slice(0,i):c).replace(/[,;:.\s]+$/,'')+'…'};
+const sent1=s=>{s=String(s||'').trim();const m=s.match(/^.{40,220}?[.!?](\s|$)/);return m?m[0].trim():clip(s,180)};
+const paras=s=>{s=String(s||'').trim();if(!s)return [];const out=[],sn=s.match(/[^.!?]+[.!?]+(\s+|$)|[^.!?]+$/g)||[s];let cur='';sn.forEach(x=>{if((cur+x).length>360&&cur){out.push(cur.trim());cur=''}cur+=x});if(cur.trim())out.push(cur.trim());return out};
+const https=u=>/^https:\/\//.test(u||'')?u:'';
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return ''}};
+const when=d=>{if(!d)return '';const t=new Date(d);if(isNaN(t))return '';const h=(Date.now()-t)/36e5;if(h<1)return 'Just now';if(h<24)return `${Math.floor(h)}h ago`;if(h<48)return 'Yesterday';return t.toLocaleDateString(undefined,{day:'numeric',month:'short'})};
+const rawJSON=async(url,ms=10000)=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms);try{const r=await fetch(url,{signal:ac.signal});if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}return await r.json()}finally{clearTimeout(tm)}};
+/* Curio's own API on AWS Amplify (/api/p) fetches each source server-side, caches it for everyone and adds the NASA key. If it isn't there (opened as a plain file), go direct. */
+let PROXY_OFF=!/^https?:$/.test(location.protocol);
+const getJSON=async(url,ms=10000)=>{if(!PROXY_OFF){try{return await rawJSON('/api/p?u='+encodeURIComponent(url),ms)}catch(e){if(!e.status||e.status===404||e.status===405)PROXY_OFF=true}}return rawJSON(url,ms)};
+const wimg=p=>{if(!p)return '';const o=p.originalimage,t=p.thumbnail;if(o&&o.source&&o.width&&o.width<=1600&&!/\.(svg|tif)/i.test(o.source))return o.source;if(t&&t.source){if(/\/thumb\//.test(t.source)&&(!o||!o.width||o.width>960))return t.source.replace(/\/(\d+)px-/,'/960px-');return t.source}return ''};
+const wurl=p=>https(p&&p.content_urls&&(p.content_urls.mobile&&p.content_urls.mobile.page||p.content_urls.desktop&&p.content_urls.desktop.page));
+const wtitle=p=>strip(p&&(p.titles&&p.titles.normalized||p.normalizedtitle||p.title)||'');
+
+/* ---------- live sources (all free, no keys except NASA's public demo key) ---------- */
+const SRC=[
+{k:'space',name:'Space news',by:'Spaceflight News API',topic:'Space',load:async()=>{const j=await getJSON('https://api.spaceflightnewsapi.net/v4/articles/?limit=20&ordering=-published_at');return (j.results||[]).filter(a=>a&&a.title&&https(a.url)).map(a=>({id:'sn'+a.id,src:'space',t:'Space',ti:strip(a.title),h:clip(strip(a.summary),170),b:paras(strip(a.summary)),img:https(a.image_url),url:https(a.url),s:a.news_site||host(a.url),d:a.published_at}))}},
+{k:'apod',name:'Astronomy picture of the day',by:'NASA APOD',topic:'Astronomy',load:async()=>{const a=await getJSON('https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY&thumbs=true');if(!a||!a.title)return [];const dd=String(a.date||'').replace(/-/g,'').slice(2);const img=a.media_type==='image'?https(a.url):https(a.thumbnail_url);return [{id:'apod'+a.date,src:'apod',t:'Astronomy',ti:strip(a.title),h:sent1(a.explanation),b:paras(a.explanation),img,url:dd?`https://apod.nasa.gov/apod/ap${dd}.html`:'https://apod.nasa.gov/',s:'NASA APOD',d:a.date,credit:a.copyright?'Image: '+strip(a.copyright):''}]}},
+{k:'wiki',multi:true,load:async()=>{let j=null;for(const back of [0,1]){const t=new Date(Date.now()-back*864e5),p=`${t.getUTCFullYear()}/${String(t.getUTCMonth()+1).padStart(2,'0')}/${String(t.getUTCDate()).padStart(2,'0')}`;for(const base of ['https://en.wikipedia.org/api/rest_v1/feed/featured/','https://api.wikimedia.org/feed/v1/wikipedia/en/featured/']){try{j=await getJSON(base+p);if(j&&(j.tfa||j.mostread||j.news))break;j=null}catch(e){}}if(j)break}
+if(!j)throw new Error('no feed');const out=[],day=new Date().toISOString().slice(0,10);
+(j.news||[]).slice(0,8).forEach(n=>{const story=strip(n.story);if(!story)return;const ls=n.links||[],p=ls.find(x=>x.thumbnail)||ls[0];out.push({id:'nw'+hash(story),src:'news',t:'World',ti:clip(story,120),h:p?clip(strip(p.description||p.extract),150):'',b:[story,...(p&&p.extract?paras(strip(p.extract)):[])],img:wimg(ls.find(x=>x.thumbnail)),url:wurl(p),s:'Wikipedia, In the news',lk:p?wtitle(p):'',d:day})});
+if(j.tfa){const p=j.tfa;out.push({id:'tfa'+day,src:'featured',t:'Featured',ti:wtitle(p),h:clip(strip(p.description)||sent1(strip(p.extract)),150),b:paras(strip(p.extract)),img:wimg(p),url:wurl(p),s:"Wikipedia, today's featured article",d:day})}
+((j.mostread&&j.mostread.articles)||[]).filter(p=>p&&p.extract&&!/^(Main_Page|Special:|Wikipedia:)/.test(p.title||'')).slice(0,12).forEach(p=>{out.push({id:'mr'+hash(p.title),src:'trend',t:'Trending',ti:wtitle(p),h:clip(strip(p.description)||sent1(strip(p.extract)),150),b:[...paras(strip(p.extract)),...(p.views?[`About ${Number(p.views).toLocaleString()} people read this on Wikipedia yesterday.`]:[])],img:wimg(p),url:wurl(p),s:'Wikipedia, most read',d:day})});
+(j.onthisday||[]).filter(e=>e&&e.text&&Number.isFinite(+e.year)).slice(0,10).forEach(e=>{const y=+e.year,ps=e.pages||[],p=ps.find(x=>x.thumbnail)||ps[0],text=strip(e.text);const R=rng('otd'+y+text),opts=new Set([y]);let guard=0;while(opts.size<3&&guard++<40){const off=Math.round((R()*2-1)*Math.max(6,Math.min(80,(2026-y)*.15)));if(off&&y+off<=new Date().getFullYear())opts.add(y+off)}const o=[...opts].sort((a,b)=>a-b);out.push({id:'otd'+y+hash(text),src:'otd',t:'History',ti:clip(text,130),h:`On this day in ${y}`,b:[text,...(p&&p.extract?paras(strip(p.extract)):[])],img:wimg(ps.find(x=>x.thumbnail)),url:wurl(p),s:'Wikipedia, on this day',d:day,q:'In which year did this happen?',o:o.map(String),a:o.indexOf(y)})});
+if(j.image&&j.image.image){const im=j.image,desc=strip(im.description&&im.description.text);out.push({id:'potd'+day,src:'featured',t:'Featured',ti:clip(desc||strip(im.title).replace(/^File:/,'').replace(/\.\w+$/,''),110),h:'Wikimedia Commons picture of the day',b:desc?[desc]:[],img:https(im.thumbnail&&im.thumbnail.source||''),url:https(im.file_page),s:'Wikimedia Commons',d:day,credit:im.artist&&im.artist.text?'Image: '+clip(strip(im.artist.text),80):''})}
+return out}},
+{k:'hn',name:'Tech (Hacker News front page)',by:'Hacker News',topic:'Tech',load:async()=>{const j=await getJSON('https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=25');return (j.hits||[]).filter(h=>h&&h.title).map(h=>{const disc=`https://news.ycombinator.com/item?id=${h.objectID}`,u=https(h.url)||disc;return {id:'hn'+h.objectID,src:'hn',t:'Tech',ti:strip(h.title),h:`${h.points||0} points and ${h.num_comments||0} comments on Hacker News`,b:[`On the Hacker News front page${h.url?' from '+host(h.url):''}, with ${h.points||0} points and ${h.num_comments||0} comments so far.`],url:u,disc,s:host(u)||'Hacker News',d:h.created_at}})}},
+{k:'research',name:'New research',by:'OpenAlex',topic:'Research',load:async()=>{const f=ymd(new Date(Date.now()-30*864e5));const j=await getJSON(`https://api.openalex.org/works?filter=from_publication_date:${f},has_abstract:true,type:article&sort=cited_by_count:desc&per_page=20&select=id,display_name,publication_date,doi,primary_location,abstract_inverted_index,primary_topic,cited_by_count`);return (j.results||[]).map(w=>{const ii=w.abstract_inverted_index||{},pos=[];Object.keys(ii).forEach(word=>(ii[word]||[]).forEach(i=>pos[i]=word));const ab=pos.filter(Boolean).join(' ').replace(/\s+/g,' ').trim();if(!w.display_name||ab.length<80)return null;const pl=w.primary_location||{},u=https(w.doi)||https(pl.landing_page_url)||https(w.id);const fld=w.primary_topic&&w.primary_topic.field&&w.primary_topic.field.display_name;return {id:'oa'+String(w.id).split('/').pop(),src:'research',t:'Research',ti:strip(w.display_name),h:clip(sent1(ab),170),b:paras(ab).slice(0,4),url:u,s:(pl.source&&pl.source.display_name)||'OpenAlex',d:w.publication_date,fld:fld||''}}).filter(Boolean)}}
+];
+const LIVE=[{k:'space',name:'Space news',by:'Spaceflight News API'},{k:'apod',name:'Astronomy picture of the day',by:'NASA'},{k:'news',name:'In the news',by:'Wikipedia'},{k:'trend',name:'Trending on Wikipedia',by:'Wikipedia most read'},{k:'otd',name:'On this day, with a quiz',by:'Wikipedia'},{k:'featured',name:'Featured article and picture',by:'Wikipedia and Commons'},{k:'hn',name:'Tech',by:'Hacker News front page'},{k:'research',name:'New research',by:'OpenAlex, most cited this month'}];
+const LOADER={space:'space',apod:'apod',news:'wiki',trend:'wiki',otd:'wiki',featured:'wiki',hn:'hn',research:'research'};
+
+/* ---------- state ---------- */
+let st={saved:[],items:{},ans:{},rev:{},streak:0,lastDone:'',rd:[],rdDay:'',seen:{},off:[],eoff:[],mast:0};
+try{const raw=JSON.parse(localStorage.getItem('curio.app.v1')||'null');if(raw)st=Object.assign(st,raw)}catch(e){}
+const persist=()=>{try{localStorage.setItem('curio.app.v1',JSON.stringify(st))}catch(e){}};
+let cache={at:0,items:[],ok:{}};try{cache=Object.assign(cache,JSON.parse(localStorage.getItem('curio.app.cache')||'null')||{})}catch(e){}
+const saveCache=()=>{try{localStorage.setItem('curio.app.cache',JSON.stringify(cache))}catch(e){}};
+let live=Array.isArray(cache.items)?cache.items:[];
+const all=()=>{const m=new Map();C.forEach(c=>m.set(c.id,c));live.forEach(c=>m.set(c.id,c));Object.values(st.items).forEach(c=>{if(!m.has(c.id))m.set(c.id,c)});return [...m.values()]};
+const byId=id=>C.find(c=>c.id===id)||live.find(c=>c.id===id)||st.items[id];
+const now=new Date(),today=ymd(now),yd=ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()-1));
+if(st.rdDay!==today){st.rdDay=today;st.rd=[]}
+const cut=Date.now()-40*864e5;Object.keys(st.seen).forEach(k=>{if(new Date(st.seen[k]).getTime()<cut)delete st.seen[k]});
+const GOAL=3,IV=[1,3,7,21,60];
+const addD=n=>ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()+n));
+persist();
+const sched=(id,ok)=>{const r=st.rev[id]||{n:-1};const n=ok?r.n+1:0;if(n>=IV.length){delete st.rev[id];st.mast=(st.mast||0)+1}else st.rev[id]={n,due:addD(IV[n])}};
+const touchDay=()=>{if(st.lastDone!==today){st.streak=st.lastDone===yd?(st.streak||0)+1:1;st.lastDone=today}};
+const markRead=id=>{if(st.rdDay!==today){st.rdDay=today;st.rd=[]}if(!st.rd.includes(id)){st.rd.push(id);touchDay();persist();stats()}};
+const stats=()=>{const s=(st.lastDone===today||st.lastDone===yd)?st.streak:0;$('stk').textContent=s;$('tdy').textContent=Math.min(st.rd.length,99);$('gfill').style.width=Math.min(100,100*st.rd.length/GOAL)+'%'};
+stats();
+const keep=c=>{if(c&&!C.some(x=>x.id===c.id)){st.items[c.id]=c}};
+const prune=()=>{const need=new Set([...st.saved,...Object.keys(st.rev)]);Object.keys(st.items).forEach(k=>{if(!need.has(k))delete st.items[k]})};
+
+/* ---------- rendering ---------- */
+const mins=c=>Math.max(1,Math.round([c.h,...(c.b||[]),c.u||'',c.q||''].join(' ').split(/\s+/).length/200));
+const isLive=c=>!!c.src;
+const media=(c,mode)=>art(c,mode)+(https(c.img)?`<img class="ph" src="${esc(c.img)}" alt="" loading="${mode==='slide'?'eager':'lazy'}" decoding="async" referrerpolicy="no-referrer">`:'');
+const label=c=>isLive(c)?(c.src==='research'&&c.fld?c.fld:c.t):c.t;
+const card=c=>{const a=st.ans[c.id],sv=st.saved.includes(c.id),done=a!=null;
+const opts=(c.o||[]).map((o,i)=>{const cls=done?(i===c.a?' ok':(i===a?' no':'')):'';const tag=done?(i===c.a?'<i>Correct</i>':(i===a?'<i>Your pick</i>':'')):'';return `<button class="opt${cls}" data-act="ans" data-i="${i}"><span>${esc(o)}</span>${tag}</button>`}).join('');
+const orig=https(c.url)?`<a class="orig" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${isLive(c)?'Read the full story':'Read the source'} at ${esc(host(c.url)||c.s||'source')}</a>`:'';
+const disc=https(c.disc)&&c.disc!==c.url?`<a class="src" href="${esc(c.disc)}" target="_blank" rel="noopener noreferrer">Read the discussion on Hacker News</a>`:'';
+const src=!isLive(c)&&https(c.url)?'':(isLive(c)?'':'');
+return `<article class="card" data-id="${esc(c.id)}"><div class="lart">${media(c)}</div><div class="meta"><span class="topic">${gl(c.t)}${esc(label(c))}<span class="mins">${isLive(c)?esc([c.s,when(c.d)].filter(Boolean).join(', ')):mins(c)+' min'}</span></span>${c.fresh?'<span class="pill">Fresh</span>':''}</div><h2>${esc(c.ti)}</h2>${c.h?`<p class="hook">${esc(c.h)}</p>`:''}${c.credit?`<p class="credit">${esc(c.credit)}</p>`:''}${(c.b||[]).map(p=>`<p class="t">${esc(p)}</p>`).join('')}${c.u?`<div class="take"><span class="lab">Takeaway</span><p>${esc(c.u)}</p></div>`:''}${orig}${disc}${c.q?`<div class="quiz"><p class="qq">${esc(c.q)}</p><div class="opts">${opts}</div></div>`:''}<div class="acts"><button class="btn${sv?' on':''}" data-act="save" aria-pressed="${sv}">${ic.save}${sv?'Saved':'Save'}</button>${'speechSynthesis' in window?`<button class="btn" data-act="listen">${ic.listen}<span>Listen</span></button>`:''}<button class="btn" data-act="share">${ic.share}<span>Share</span></button></div></article>`};
+const slide=(c,hint)=>{const a=st.ans[c.id],sv=st.saved.includes(c.id),done=a!=null,isNew=isLive(c)&&!st.seen[c.id];
+const qs=c.q?(done?(a===c.a?'Quiz done, you got it right':'Quiz done'):'1 quick question inside'):(isLive(c)?esc(c.s||''):'');
+return `<section class="slide" data-id="${esc(c.id)}"><div class="sc">${media(c,'slide')}<div class="scrim"></div><div class="tags"><span class="tag">${esc(label(c))}</span>${isNew?'<span class="tag fr">New</span>':(c.fresh?'<span class="tag fr">Fresh</span>':'')}${isLive(c)&&c.d?`<span class="tag">${esc(when(c.d))}</span>`:''}</div><div class="sb"><div class="tx"><h2>${esc(c.ti)}</h2>${c.h?`<p class="hk">${esc(c.h)}</p>`:''}<div class="sa"><button class="go" data-open="${esc(c.id)}">Read the story<span>${mins(c)} min</span></button><span class="qs${done?' dn':''}">${qs}</span></div>${hint?'<p class="hint">Scroll up for the next story</p>':''}</div><div class="rail"><button class="rb${sv?' on':''}" data-act="save" aria-pressed="${sv}">${ic.save}<span>${sv?'Saved':'Save'}</span></button><button class="rb" data-act="share">${ic.share}<span>Share</span></button></div></div></div></section>`};
+
+/* spaced review slides */
+const revAns={},revMsg={},shownR=new Set();
+const dueIds=()=>Object.keys(st.rev).filter(id=>st.rev[id].due<=today&&!shownR.has(id)&&byId(id)).sort((a,b)=>st.rev[a].due<st.rev[b].due?-1:st.rev[a].due>st.rev[b].due?1:0);
+const rcard=c=>{const a=revAns[c.id],done=a!=null;
+const opts=(c.o||[]).map((o,i)=>{const cls=done?(i===c.a?' ok':(i===a?' no':'')):'';const tag=done?(i===c.a?'<i>Correct</i>':(i===a?'<i>Your pick</i>':'')):'';return `<button class="opt${cls}" data-act="rans" data-i="${i}"><span>${esc(o)}</span>${tag}</button>`}).join('');
+return `<section class="slide rv" data-rid="${esc(c.id)}"><div class="sc">${art(c,'slide')}<div class="scrim full"></div><div class="tags"><span class="tag fr">Review</span><span class="tag">${esc(c.t)}</span></div><div class="sb col"><p class="rq">Quick check on ${esc(clip(c.ti,80))}</p><p class="qq">${esc(c.q)}</p><div class="opts">${opts}</div>${done?`<p class="rm">${esc(revMsg[c.id]||'')}</p><button class="go" data-open="${esc(c.id)}">Read it again</button>`:''}</div></div></section>`};
+
+/* ---------- feed ---------- */
+const feed=$('feed'),sent=$('sent');
+let queue=[],round=0,sinceR=0,hinted=false,seedN=1;
+const rr=list=>{const g={};list.forEach(c=>(g[c.src||'ever']=g[c.src||'ever']||[]).push(c));Object.values(g).forEach(a=>a.sort((x,y)=>String(y.d||'').localeCompare(String(x.d||''))));const keys=Object.keys(g),out=[];let more=true;while(more){more=false;keys.forEach(k=>{if(g[k].length){out.push(g[k].shift());more=true}})}return out};
+const shuf=a=>{const R=rng('s'+today+'|'+(seedN++));return a.map(c=>[R(),c]).sort((x,y)=>x[0]-y[0]).map(x=>x[1])};
+const liveOn=()=>live.filter(c=>!st.off.includes(c.src));
+const everOn=()=>C.filter(c=>!st.eoff.includes(c.t));
+const build=()=>{const L=liveOn(),fresh=L.filter(c=>!st.seen[c.id]),old=L.filter(c=>st.seen[c.id]);const mix=[],o=shuf(old),e=shuf(everOn());const n=Math.max(o.length,e.length);for(let i=0;i<n;i++){if(o[i])mix.push(o[i]);if(e[i])mix.push(e[i])}queue=round?shuf([...L,...everOn()]):[...rr(fresh),...mix];if(!queue.length)queue=shuf(C.slice())};
+const endSlide=()=>`<section class="slide end"><div class="sc">${art({id:'end'+round,t:'More'},'slide')}<div class="scrim full"></div><div class="sb col"><h2>You're all caught up</h2><p class="hk">Refresh for the newest stories, or keep scrolling to see everything again in a new order.</p><button class="go" data-act="refresh">Refresh now</button></div></div></section>`;
+const more=n=>{let h='';for(let i=0;i<n;i++){if(!queue.length){round++;build();h+=endSlide()}const c=queue.shift();if(!c)break;let hint=false;if(!hinted){hinted=true;hint=st.rd.length+Object.keys(st.ans).length<3}h+=slide(c,hint);if(++sinceR>=5){const d=dueIds();if(d.length){shownR.add(d[0]);h+=rcard(byId(d[0]));sinceR=0}}}sent.insertAdjacentHTML('beforebegin',h)};
+const fill=()=>{if($('v-today').hidden||!feed.clientHeight)return;let k=0;while(sent.offsetTop-feed.scrollTop<feed.clientHeight*5&&k++<8)more(3)};
+const resetFeed=()=>{round=0;sinceR=2;hinted=false;shownR.clear();build();feed.querySelectorAll('.slide').forEach(x=>x.remove());feed.scrollTop=0;more(5);fill();markSeen()};
+const curSlide=()=>feed.querySelectorAll('.slide')[cur()];
+let seenT=0;const markSeen=()=>{clearTimeout(seenT);seenT=setTimeout(()=>{const s=curSlide();if(s&&s.dataset.id&&!st.seen[s.dataset.id]&&byId(s.dataset.id)&&isLive(byId(s.dataset.id))){st.seen[s.dataset.id]=today;persist()}},700)};
+let fq=0;feed.addEventListener('scroll',()=>{if(!fq)fq=requestAnimationFrame(()=>{fq=0;fill();markSeen()})},{passive:true});
+
+/* one card per move: finger, wheel, trackpad or keys */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const cur=()=>Math.round(feed.scrollTop/(feed.clientHeight||1));
+const go=d=>{const i=Math.max(0,cur()+d);fill();feed.scrollTo({top:i*feed.clientHeight,behavior:reduce.matches?'auto':'smooth'})};
+const sheet=$('sheet');
+let wLast=0,wMoved=0,armed=true,acc=0;
+feed.addEventListener('wheel',e=>{if(e.ctrlKey||!sheet.hidden)return;e.preventDefault();const t=performance.now(),dy=e.deltaMode===1?e.deltaY*16:e.deltaY;if(t-wLast>220||(t-wMoved>1100&&Math.abs(dy)>18)){armed=true;acc=0}wLast=t;if(!armed)return;acc+=dy;if(Math.abs(acc)>=24){go(acc>0?1:-1);armed=false;acc=0;wMoved=t}},{passive:false});
+document.addEventListener('keydown',e=>{if($('v-today').hidden||!sheet.hidden||e.altKey||e.metaKey||e.ctrlKey)return;const tg=e.target;if(tg&&tg.closest&&(tg.closest('input,textarea,select')||(tg.closest('button,a')&&(e.key===' '||e.key==='Enter'))))return;const k=e.key;let d=0;if(k==='ArrowDown'||k==='PageDown'||k==='j'||(k===' '&&!e.shiftKey))d=1;else if(k==='ArrowUp'||k==='PageUp'||k==='k'||(k===' '&&e.shiftKey))d=-1;else if(k==='Home'){e.preventDefault();feed.scrollTo({top:0});return}else if(k==='Enter'){const s=curSlide();if(s&&s.dataset.id){e.preventDefault();openSheet(s.dataset.id)}return}if(d){e.preventDefault();go(d)}});
+
+/* pull down at the top to refresh */
+const ptr=$('ptr');let py=null,pd=0;
+feed.addEventListener('touchstart',e=>{py=feed.scrollTop<=0?e.touches[0].clientY:null;pd=0},{passive:true});
+feed.addEventListener('touchmove',e=>{if(py==null)return;pd=e.touches[0].clientY-py;if(pd>20){ptr.classList.add('on');ptr.textContent=pd>90?'Release to refresh':'Pull to refresh'}else ptr.classList.remove('on')},{passive:true});
+feed.addEventListener('touchend',()=>{if(py!=null&&pd>90)refresh(true);py=null;pd=0;if(!loading)ptr.classList.remove('on')},{passive:true});
+
+/* keep the feed between the top bar and the tabs */
+const barEl=document.querySelector('.bar'),navEl=document.querySelector('.tabs');
+const lay=()=>{const i=cur(),r=document.documentElement.style;r.setProperty('--top',barEl.getBoundingClientRect().bottom+'px');r.setProperty('--bot',(innerHeight-navEl.getBoundingClientRect().top)+'px');feed.scrollTop=i*feed.clientHeight};
+const layObs=new ResizeObserver(lay);layObs.observe(barEl);layObs.observe(navEl);
+addEventListener('resize',lay);
+
+/* ---------- loading live stories ---------- */
+let loading=false,toastT=0;
+const toast=(m,ms=2600)=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,ms)};
+const fetchAll=async()=>{const need=new Set(LIVE.filter(s=>!st.off.includes(s.k)).map(s=>LOADER[s.k]));const res=await Promise.allSettled(SRC.filter(s=>need.has(s.k)).map(s=>s.load().then(v=>[s.k,v])));const ok={},items=[];res.forEach((r,i)=>{const k=SRC.filter(s=>need.has(s.k))[i].k;if(r.status==='fulfilled'){ok[k]=true;items.push(...r.value[1])}else ok[k]=false});return {ok,items}};
+const refresh=async(manual)=>{if(loading)return;loading=true;$('rf').classList.add('spin');if(manual){ptr.textContent='Refreshing';ptr.classList.add('on')}
+try{const {ok,items}=await fetchAll();const okAny=Object.values(ok).some(Boolean);if(okAny){const keepOld=live.filter(c=>ok[LOADER[c.src]]===false);const m=new Map();[...items,...keepOld].forEach(c=>{if(c&&c.id&&c.ti)m.set(c.id,c)});const before=new Set(live.map(c=>c.id));live=[...m.values()];cache={at:Date.now(),items:live,ok};saveCache();const nNew=live.filter(c=>!before.has(c.id)&&!st.seen[c.id]).length,unseen=live.filter(c=>!st.seen[c.id]).length;
+if(manual||cur()===0||!feed.querySelector('.slide')){resetFeed();toast(nNew?`${nNew} new ${nNew===1?'story':'stories'}`:(unseen?`${unseen} stories you haven't seen`:'Up to date'))}else if(nNew){toast(`${nNew} new stories. Tap refresh to see them`,4000)}
+if(!$('v-topics').hidden)drawSources()}else{toast(navigator.onLine===false?'You are offline. Showing saved stories':'Could not reach the sources. Showing saved stories',3500);if(!feed.querySelector('.slide'))resetFeed()}}
+catch(e){toast('Could not refresh just now',3000);if(!feed.querySelector('.slide'))resetFeed()}
+loading=false;$('rf').classList.remove('spin');ptr.classList.remove('on')};
+$('rf').onclick=()=>{tab('today');refresh(true)};
+let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>20*60e3)refresh(false)});
+
+/* ---------- explore, saved, sources ---------- */
+let topic='All';
+const row=c=>`<button class="row" data-open="${esc(c.id)}"><span class="th">${media(c)}</span><span><h3>${esc(c.ti)}</h3><small>${esc(label(c))}${isLive(c)?', '+esc([c.s,when(c.d)].filter(Boolean).join(', ')):''}${c.h?'. '+esc(c.h):''}</small></span></button>`;
+const topicsOf=()=>{const s=new Set();live.forEach(c=>s.add(c.t));EVER.forEach(t=>s.add(t));return ['All','New',...s]};
+const drawChips=()=>{$('chips').innerHTML=topicsOf().map(t=>`<button class="chip${t===topic?' on':''}" data-chip="${esc(t)}" aria-pressed="${t===topic}">${esc(t)}</button>`).join('')};
+const drawList=()=>{const s=$('q').value.trim().toLowerCase();const pool=[...live,...C];const L=pool.filter(c=>(topic==='All'||(topic==='New'?isLive(c)&&!st.seen[c.id]:c.t===topic))&&(!s||[c.ti,c.h,c.t,c.s,...(c.b||[])].join(' ').toLowerCase().includes(s)));$('ecount').textContent=`${live.length} live stories${cache.at?', updated '+when(cache.at).toLowerCase():''}, plus ${C.length} classic curios.`;$('list').innerHTML=L.length?L.slice(0,150).map(row).join(''):'<div class="empty">Nothing matches. Try another word.</div>'};
+$('q').addEventListener('input',drawList);
+const drawSaved=()=>{const L=st.saved.map(byId).filter(Boolean);$('slist').innerHTML=L.length?L.map(row).join(''):'<div class="empty">Nothing saved yet. Tap Save on any story to keep it here.</div>'};
+const drawSources=()=>{$('slistsrc').innerHTML=LIVE.map(s=>{const on=!st.off.includes(s.k),k=LOADER[s.k],n=live.filter(c=>c.src===s.k).length,okv=cache.ok&&cache.ok[k];const stt=!on?'Off':okv===false?'Could not load last time':(okv?`${n} ${n===1?'story':'stories'} loaded`:'Not loaded yet');return `<div class="srow"><span class="dot${on&&okv?' ok':(on&&okv===false?' no':'')}"></span><span class="mn"><b>${esc(s.name)}</b><small>${esc(s.by)}. ${esc(stt)}</small></span><button class="sw" role="switch" aria-checked="${on}" aria-label="${esc(s.name)}" data-src="${esc(s.k)}"></button></div>`}).join('');
+$('tgrid').innerHTML=EVER.map(t=>{const on=!st.eoff.includes(t);return `<button class="tpk${on?' on':''}" data-ever="${esc(t)}" aria-pressed="${on}">${gl(t)}${esc(t)}<em></em></button>`}).join('')};
+
+const views=['today','explore','topics','saved'];
+const tab=t=>{views.forEach(k=>$('v-'+k).hidden=k!==t);document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));if(t==='explore'){drawChips();drawList()}if(t==='saved')drawSaved();if(t==='topics')drawSources();scrollTo(0,0);if(t==='today')requestAnimationFrame(()=>{lay();fill()})};
+
+const openSheet=id=>{const c=byId(id);if(!c)return;$('sbody').innerHTML=card(c);sheet.hidden=false;sheet.querySelector('.in').scrollTop=0;document.body.style.overflow='hidden';markRead(id);if(isLive(c)&&!st.seen[id]){st.seen[id]=today;persist()}};
+const closeSheet=()=>{sheet.hidden=true;document.body.style.overflow='';if(speechSynthesis&&speechSynthesis.speaking)speechSynthesis.cancel();if(!$('v-saved').hidden)drawSaved();if(!$('v-today').hidden)feed.focus({preventScroll:true})};
+$('cls').onclick=closeSheet;sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)closeSheet()});
+const refreshCard=id=>{const c=byId(id);if(!c)return;document.querySelectorAll(`[data-id="${CSS.escape(id)}"]`).forEach(el=>{el.outerHTML=el.classList.contains('slide')?slide(c):card(c)})};
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.classList.contains('ph'))t.remove()},true);
+
+document.addEventListener('click',async e=>{
+const tb=e.target.closest('[data-tab]');if(tb)return tab(tb.dataset.tab);
+const ch=e.target.closest('[data-chip]');if(ch){topic=ch.dataset.chip;drawChips();drawList();return}
+const sw=e.target.closest('[data-src]');if(sw){const k=sw.dataset.src;st.off=st.off.includes(k)?st.off.filter(x=>x!==k):[...st.off,k];persist();drawSources();resetFeed();if(!st.off.includes(k))refresh(false);return}
+const ev=e.target.closest('[data-ever]');if(ev){const t=ev.dataset.ever;st.eoff=st.eoff.includes(t)?st.eoff.filter(x=>x!==t):[...st.eoff,t];persist();drawSources();resetFeed();return}
+const op=e.target.closest('[data-open]');if(op)return openSheet(op.dataset.open);
+const b=e.target.closest('[data-act]');
+if(!b){const sl=e.target.closest('.slide[data-id]');if(sl&&!e.target.closest('a,button'))openSheet(sl.dataset.id);return}
+const act=b.dataset.act;
+if(act==='refresh')return refresh(true);
+if(act==='rans'){const r=b.closest('.rv'),rid=r&&r.dataset.rid,rc=rid&&byId(rid);if(!rc||revAns[rid]!=null)return;const i=+b.dataset.i,ok=i===rc.a;revAns[rid]=i;sched(rid,ok);const nr=st.rev[rid];revMsg[rid]=ok?(nr?`Got it. Next check in ${IV[nr.n]} days.`:'Mastered. This one is retired.'):'Not quite. It comes back tomorrow.';touchDay();prune();persist();stats();r.outerHTML=rcard(rc);return}
+const el=b.closest('.card,.slide');if(!el)return;const id=el.dataset.id,c=byId(id);if(!c)return;
+if(act==='ans'){if(st.ans[id]==null){st.ans[id]=+b.dataset.i;keep(c);sched(id,st.ans[id]===c.a);touchDay();persist();stats();refreshCard(id)}}
+else if(act==='save'){if(st.saved.includes(id))st.saved=st.saved.filter(x=>x!==id);else{st.saved=[id,...st.saved];keep(c)}prune();persist();refreshCard(id)}
+else if(act==='share'){const u=https(c.url)||location.href;try{if(navigator.share)await navigator.share({title:c.ti,url:u});else{await navigator.clipboard.writeText(u);toast('Link copied')}}catch(x){}}
+else if(act==='listen'&&'speechSynthesis' in window){const lb=b.lastChild;if(speechSynthesis.speaking){speechSynthesis.cancel();lb.textContent='Listen';return}const u=new SpeechSynthesisUtterance([c.ti+'.',c.h||'',...(c.b||[]),c.u?'Takeaway: '+c.u:''].join(' ').slice(0,4000));u.onend=u.onerror=()=>{lb.textContent='Listen'};lb.textContent='Stop';speechSynthesis.speak(u)}
+});
+
+/* ---------- start ---------- */
+lay();stats();resetFeed();
+const stale=Date.now()-(cache.at||0)>5*60e3||!live.length;
+if(stale)refresh(false);
+}
+</script>
+</body></html>
