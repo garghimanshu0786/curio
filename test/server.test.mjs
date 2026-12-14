@@ -4,12 +4,13 @@ process.env.CURIO_NO_LISTEN = '1';
 const { checkUrl } = await import('../server.mjs');
 
 test('allows only Curio sources over https', () => {
-  assert.ok(checkUrl('https://api.spaceflightnewsapi.net/v4/articles/?limit=5'));
+  assert.ok(checkUrl('https://hn.algolia.com/api/v1/search?tags=story'));
+  assert.equal(checkUrl('https://api.spaceflightnewsapi.net/v4/articles/'), null);
   assert.ok(checkUrl('https://en.wikipedia.org/api/rest_v1/feed/featured/2026/12/14'));
   assert.equal(checkUrl('http://en.wikipedia.org/x'), null);
   assert.equal(checkUrl('https://example.com/'), null);
-  assert.equal(checkUrl('https://user:pw@api.openalex.org/works'), null);
-  assert.equal(checkUrl('https://api.openalex.org:8443/works'), null);
+  assert.equal(checkUrl('https://user:pw@en.wikipedia.org/x'), null);
+  assert.equal(checkUrl('https://en.wikipedia.org:8443/x'), null);
   assert.equal(checkUrl('not a url'), null);
 });
 
@@ -39,6 +40,43 @@ test('caches each source, then serves a stale copy when it fails', async () => {
 test('rejects answers that are not JSON', async () => {
   const { getCached } = await import('../server.mjs');
   globalThis.fetch = async () => new Response('<html>oops</html>', { status: 200 });
-  const u = checkUrl('https://api.openalex.org/works?t=not-json');
+  const u = checkUrl('https://en.wikipedia.org/w/api.php?t=not-json');
   await assert.rejects(getCached(u));
+});
+
+test('reads a magazine RSS feed: title, standfirst, image, opening', async () => {
+  const { parseFeed } = await import('../server.mjs');
+  const body = '<p>' + 'Physicists have long wondered why the arrow of time points one way. '.repeat(6) + '</p><p>' + 'A new proof shows it follows from counting. '.repeat(8) + '</p>';
+  const xml = `<rss><channel><item><title>Why Time Has a Direction</title><link>https://www.quantamagazine.org/why-time/</link>
+    <description><![CDATA[<p>A simple counting argument explains the arrow of time.</p><p>The post Why Time appeared first on Quanta Magazine.</p>]]></description>
+    <content:encoded><![CDATA[${body}]]></content:encoded><media:content url="https://www.quantamagazine.org/img.jpg" medium="image"/>
+    <pubDate>Mon, 14 Dec 2026 10:00:00 GMT</pubDate></item><item><title>No link</title></item></channel></rss>`;
+  const [a, ...rest] = parseFeed(xml);
+  assert.equal(rest.length, 0);
+  assert.equal(a.title, 'Why Time Has a Direction');
+  assert.equal(a.url, 'https://www.quantamagazine.org/why-time/');
+  assert.equal(a.dek, 'A simple counting argument explains the arrow of time.');
+  assert.equal(a.img, 'https://www.quantamagazine.org/img.jpg');
+  assert.equal(a.date, '2026-12-14T10:00:00.000Z');
+  assert.ok(a.opening.length >= 1 && a.opening.join(' ').length <= 660);
+});
+
+test('turns Wikipedia "Did you know" hooks into questions with their article', async () => {
+  const { parseDyk } = await import('../server.mjs');
+  const html = '<ul><li>... that <b><a href="/wiki/Mount_Erebus" title="Mount Erebus">Mount Erebus</a></b> (pictured) spews gold dust?</li><li>Not a hook</li><li>\u2026 that <a href="/wiki/X">x</a> has no bold link?</li></ul>';
+  assert.deepEqual(parseDyk(html), [{ hook: 'Did you know that Mount Erebus spews gold dust?', title: 'Mount Erebus' }]);
+});
+
+test('reads a page summary and image from its meta tags', async () => {
+  const { pageMeta } = await import('../server.mjs');
+  const m = pageMeta('<html><head><title>T</title><meta content="An essay on maps &amp; minds." property="og:description"><meta property="og:image" content="https://ex.com/a.jpg"><meta property="og:image" content="http://ex.com/b.jpg"></head>');
+  assert.equal(m.description, 'An essay on maps & minds.');
+  assert.equal(m.image, 'https://ex.com/a.jpg');
+  assert.equal(m.title, 'T');
+});
+
+test('strips feed boilerplate from standfirsts', async () => {
+  const { parseFeed } = await import('../server.mjs');
+  const [a] = parseFeed('<rss><item><title>The whole of capitalism</title><link>https://aeon.co/essays/x</link><description>The economic order that made the modern world is as much Asian as European. Only its full history can explain the present - by Sven Beckert Read on Aeon</description></item></rss>');
+  assert.equal(a.dek, 'The economic order that made the modern world is as much Asian as European. Only its full history can explain the present');
 });

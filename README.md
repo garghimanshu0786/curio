@@ -1,6 +1,6 @@
 # Curio
 
-Curio is a TikTok-style feed for curious people. Every swipe is one full-screen story from science, space, tech, research or history, with a real picture, a short read, a link to the source and, where it fits, a one-question quiz. It refreshes itself from live public sources every time you open it, and keeps your saves, streak and spaced reviews on your own device.
+Curio is a TikTok-style feed for curious people. Every swipe is one full-screen idea worth your time: a long read from a magazine like Quanta or Aeon, a strange true fact from Wikipedia, the week's most-voted essay on Hacker News, or NASA's picture of the day. Each card has a real picture, the publication's own one-line hook, a short opening to read and a link to the full piece. It refreshes itself from live public sources every time you open it, and keeps your saves, streak and spaced reviews on your own device.
 
 Built for the **AWS Amplify Your Ideas** hackathon (category: `#daily-life-enhancement`) with the new AWS Amplify (Gen 3) and the Amplify skill from the Agent Toolkit for AWS.
 
@@ -21,14 +21,13 @@ After more than 30 minutes away, or on a first visit, Curio shows a short loadin
 ## What it does
 
 - **One story per screen.** Vertical snap scrolling: one swipe, wheel tick, trackpad flick or arrow key moves exactly one card.
-- **Fresh on every open.** Pulls from eight free, public feeds:
-  - Spaceflight News API (space news)
-  - NASA Astronomy Picture of the Day
-  - Wikipedia: In the news, today's featured article, most read, on this day (with a "which year?" quiz)
-  - Wikimedia Commons picture of the day
-  - Hacker News front page (tech)
-  - OpenAlex (most-cited new research this month)
-- **50 evergreen curios** with written quizzes, so the feed is never empty, even offline.
+- **The best sources, not headlines.** Curio's server gathers three curated lists and refreshes them by itself:
+  - **Long reads** (`/api/reads`): the newest pieces from Quanta Magazine, Aeon, Atlas Obscura, Nautilus, Psyche, Knowable Magazine, The Public Domain Review and Noema, read from each magazine's own public RSS feed. Curio shows only what a feed reader shows: the title, the magazine's own standfirst as the hook, its picture, a short opening of about 90 words when the feed carries it, and a link to read the rest on the magazine's site.
+  - **Did you know** (`/api/dyk`): Wikipedia's hand-picked "Did you know" hooks from the Main Page and recent additions, each paired with its article's summary and picture (CC BY-SA, linked to the article).
+  - **Best of Hacker News** (`/api/hn`): the week's most-voted stories (over 200 points), with headline news sites, Ask HN and PDFs left out. Each card uses the linked page's own summary and picture.
+  - Plus NASA's Astronomy Picture of the Day and Wikipedia's featured article, picture of the day and "on this day" (with a "which year?" quiz).
+- **Crafted like a magazine.** A serif for headlines and reading, a small kicker naming the source, one idea per screen, a picture that settles as the card arrives, and a read-more sheet that opens on the hook, then "How it begins", then a clear link to the full piece and a "Next story" button.
+- **38 evergreen curios** with written quizzes, so the feed is never empty, even offline.
 - **Learning loop.** Daily goal, streak, saves, and spaced reviews (1, 3, 7, 21 and 60 days) for quiz answers.
 - **Private by design.** No accounts and no tracking. Progress lives in your browser's local storage.
 
@@ -42,9 +41,9 @@ scripts/check.mjs   the build step: checks the files Amplify will publish
 test/               unit tests for the API (node --test)
 ```
 
-The browser asks Curio's own API for each feed (`/api/p?u=<source URL>`). The API:
+The browser asks Curio's own API for the curated lists (`/api/reads`, `/api/hn`, `/api/dyk`) and for the NASA and Wikipedia feeds (`/api/p?u=<source URL>`). The API:
 
-- only fetches from the eight allowed sources, over HTTPS, so it is not an open proxy;
+- only fetches from the allowed sources, over HTTPS, so it is not an open proxy (the curated lists also read the pages those sources link to, for their summary and picture, and never private addresses);
 - caches every answer for 10 minutes and shares it with all visitors, so one busy minute costs each source one request;
 - keeps serving the last good copy for up to 6 hours if a source goes down;
 - swaps in the deployment's own NASA key (`NASA_API_KEY`, an Amplify secret) for NASA's rate-limited demo key.
@@ -92,7 +91,7 @@ Curio is built to stay inside the free Amplify Basic plan: static files from the
 
 ## Credits
 
-Stories, pictures and data belong to their sources: Spaceflight News API, NASA, Wikipedia and Wikimedia Commons contributors, Hacker News and OpenAlex. Each card links back to its original.
+Stories, pictures and data belong to their sources: Quanta Magazine, Aeon, Atlas Obscura, Nautilus, Psyche, Knowable Magazine, The Public Domain Review, Noema, NASA, Wikipedia and Wikimedia Commons contributors, Hacker News and the sites it links to. Curio shows only a title, the source's own summary, its picture and a short opening, and every card links back to the original.
 
 ## License
 
