@@ -16,6 +16,8 @@ No scheduler, cron job or extra AWS service is involved, so there is nothing to 
 - The app loads fresh cards when it opens (if its saved copy is over 5 minutes old), when you come back after 20 minutes away, and every 30 minutes while a tab stays open.
 - If a source is down, the server serves its last good copy for up to 6 hours.
 
+After more than 30 minutes away, or on a first visit, Curio shows a short loading screen (a skeleton of a story card) instead of the stories from your last visit, then opens on today's newest stories. If the sources are slow, it falls back to your saved stories after 12 seconds.
+
 ## What it does
 
 - **One story per screen.** Vertical snap scrolling: one swipe, wheel tick, trackpad flick or arrow key moves exactly one card.

@@ -168,6 +168,26 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .gbar{height:2px;background:var(--line)}.gbar i{display:block;height:100%;width:0;background:var(--acc);transition:width 300ms var(--ease)}
 .mins{color:var(--ink3);font-weight:400}.mins::before{content:"\00b7";margin:0 6px 0 2px}
 .foot{color:var(--ink3);font-size:13.5px;margin-top:22px}
+/* design pass, 14 Dec 2026: one accent kept for state only, hierarchy from weight and size, 1px borders instead of drop shadows, spacing on an 8px grid */
+.rf{width:44px;height:44px}
+.tag{padding:8px 12px}
+.tag.fr{color:#111}
+.pill{color:var(--ink2);border-color:var(--line)}
+.toast,.ptr{box-shadow:none;border:1px solid var(--line)}
+.toast{border-color:color-mix(in oklch,var(--bg) 22%,transparent)}
+.tab{font-size:12px}.tab.on{font-weight:650}
+.sb{padding:16px 16px 24px}
+/* loading screen: a skeleton of a story card while today's stories arrive */
+.skel .sc{background:oklch(0.19 0.006 260)}
+.bone{display:block;background:rgb(255 255 255/.09);border-radius:8px;position:relative;overflow:hidden}
+.bone::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgb(255 255 255/.09),transparent);animation:shim 1.4s var(--ease) infinite}
+@keyframes shim{to{transform:translateX(100%)}}
+.skel .b-tag{position:absolute;top:16px;left:16px;width:88px;height:32px;border-radius:99px}
+.skel .b-art{position:absolute;top:64px;left:16px;right:16px;bottom:48%;border-radius:16px}
+.skel .lbl{font-size:14px;font-weight:600;color:rgb(255 255 255/.72);margin-bottom:16px}
+.skel .b-h{height:32px;width:88%;margin-bottom:8px}.skel .b-h2{height:32px;width:56%;margin-bottom:16px}
+.skel .b-p{height:16px;width:94%;margin-bottom:8px}.skel .b-p2{height:16px;width:68%;margin-bottom:24px}
+.skel .b-go{height:48px;width:168px;border-radius:99px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -323,6 +343,7 @@ const strip=s=>{if(!s)return '';const d=new DOMParser().parseFromString(String(s
 const clip=(s,n)=>{s=String(s||'').trim();if(s.length<=n)return s;const c=s.slice(0,n);const i=c.lastIndexOf(' ');return (i>n*.6?c.slice(0,i):c).replace(/[,;:.\s]+$/,'')+'…'};
 const sent1=s=>{s=String(s||'').trim();const m=s.match(/^.{40,220}?[.!?](\s|$)/);return m?m[0].trim():clip(s,180)};
 const paras=s=>{s=String(s||'').trim();if(!s)return [];const out=[],sn=s.match(/[^.!?]+[.!?]+(\s+|$)|[^.!?]+$/g)||[s];let cur='';sn.forEach(x=>{if((cur+x).length>360&&cur){out.push(cur.trim());cur=''}cur+=x});if(cur.trim())out.push(cur.trim());return out};
+const junk=s=>(strip(s).match(/\b(Archive|Submissions|Index|Search|Calendar|RSS|Education|Discuss)\b/g)||[]).length>=4;
 const https=u=>/^https:\/\//.test(u||'')?u:'';
 const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return ''}};
 const when=d=>{if(!d)return '';const t=new Date(d);if(isNaN(t))return '';const h=(Date.now()-t)/36e5;if(h<1)return 'Just now';if(h<24)return `${Math.floor(h)}h ago`;if(h<48)return 'Yesterday';return t.toLocaleDateString(undefined,{day:'numeric',month:'short'})};
@@ -336,7 +357,7 @@ const wtitle=p=>strip(p&&(p.titles&&p.titles.normalized||p.normalizedtitle||p.ti
 
 /* ---------- live sources (all free, no keys except NASA's public demo key) ---------- */
 const SRC=[
-{k:'space',name:'Space news',by:'Spaceflight News API',topic:'Space',load:async()=>{const j=await getJSON('https://api.spaceflightnewsapi.net/v4/articles/?limit=20&ordering=-published_at');return (j.results||[]).filter(a=>a&&a.title&&https(a.url)).map(a=>({id:'sn'+a.id,src:'space',t:'Space',ti:strip(a.title),h:clip(strip(a.summary),170),b:paras(strip(a.summary)),img:https(a.image_url),url:https(a.url),s:a.news_site||host(a.url),d:a.published_at}))}},
+{k:'space',name:'Space news',by:'Spaceflight News API',topic:'Space',load:async()=>{const j=await getJSON('https://api.spaceflightnewsapi.net/v4/articles/?limit=20&ordering=-published_at');return (j.results||[]).filter(a=>a&&a.title&&https(a.url)&&!/BEGINNER.S GUIDE TO AERONAUTICS/i.test(a.summary||'')).map(a=>({id:'sn'+a.id,src:'space',t:'Space',ti:strip(a.title),h:junk(a.summary)?'':clip(strip(a.summary),170),b:junk(a.summary)?[]:paras(strip(a.summary)),img:https(a.image_url),url:https(a.url),s:a.news_site||host(a.url),d:a.published_at}))}},
 {k:'apod',name:'Astronomy picture of the day',by:'NASA APOD',topic:'Astronomy',load:async()=>{const a=await getJSON('https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY&thumbs=true');if(!a||!a.title)return [];const dd=String(a.date||'').replace(/-/g,'').slice(2);const img=a.media_type==='image'?https(a.url):https(a.thumbnail_url);return [{id:'apod'+a.date,src:'apod',t:'Astronomy',ti:strip(a.title),h:sent1(a.explanation),b:paras(a.explanation),img,url:dd?`https://apod.nasa.gov/apod/ap${dd}.html`:'https://apod.nasa.gov/',s:'NASA APOD',d:a.date,credit:a.copyright?'Image: '+strip(a.copyright):''}]}},
 {k:'wiki',multi:true,load:async()=>{let j=null;for(const back of [0,1]){const t=new Date(Date.now()-back*864e5),p=`${t.getUTCFullYear()}/${String(t.getUTCMonth()+1).padStart(2,'0')}/${String(t.getUTCDate()).padStart(2,'0')}`;for(const base of ['https://en.wikipedia.org/api/rest_v1/feed/featured/','https://api.wikimedia.org/feed/v1/wikipedia/en/featured/']){try{j=await getJSON(base+p);if(j&&(j.tfa||j.mostread||j.news))break;j=null}catch(e){}}if(j)break}
 if(!j)throw new Error('no feed');const out=[],day=new Date().toISOString().slice(0,10);
@@ -370,7 +391,7 @@ persist();
 const sched=(id,ok)=>{const r=st.rev[id]||{n:-1};const n=ok?r.n+1:0;if(n>=IV.length){delete st.rev[id];st.mast=(st.mast||0)+1}else st.rev[id]={n,due:addD(IV[n])}};
 const touchDay=()=>{if(st.lastDone!==today){st.streak=st.lastDone===yd?(st.streak||0)+1:1;st.lastDone=today}};
 const markRead=id=>{if(st.rdDay!==today){st.rdDay=today;st.rd=[]}if(!st.rd.includes(id)){st.rd.push(id);touchDay();persist();stats()}};
-const stats=()=>{const s=(st.lastDone===today||st.lastDone===yd)?st.streak:0;$('stk').textContent=s;$('tdy').textContent=Math.min(st.rd.length,99);$('gfill').style.width=Math.min(100,100*st.rd.length/GOAL)+'%'};
+const stats=()=>{const s=(st.lastDone===today||st.lastDone===yd)?st.streak:0;$('stk').textContent=s;$('stk').parentElement.hidden=!s;$('tdy').textContent=Math.min(st.rd.length,99);$('gfill').style.width=Math.min(100,100*st.rd.length/GOAL)+'%'};
 stats();
 const keep=c=>{if(c&&!C.some(x=>x.id===c.id)){st.items[c.id]=c}};
 const prune=()=>{const need=new Set([...st.saved,...Object.keys(st.rev)]);Object.keys(st.items).forEach(k=>{if(!need.has(k))delete st.items[k]})};
@@ -378,6 +399,7 @@ const prune=()=>{const need=new Set([...st.saved,...Object.keys(st.rev)]);Object
 /* ---------- rendering ---------- */
 const mins=c=>Math.max(1,Math.round([c.h,...(c.b||[]),c.u||'',c.q||''].join(' ').split(/\s+/).length/200));
 const isLive=c=>!!c.src;
+const coarse=matchMedia('(pointer: coarse)').matches;
 const media=(c,mode)=>art(c,mode)+(https(c.img)?`<img class="ph" src="${esc(c.img)}" alt="" loading="${mode==='slide'?'eager':'lazy'}" decoding="async" referrerpolicy="no-referrer">`:'');
 const label=c=>isLive(c)?(c.src==='research'&&c.fld?c.fld:c.t):c.t;
 const card=c=>{const a=st.ans[c.id],sv=st.saved.includes(c.id),done=a!=null;
@@ -388,7 +410,7 @@ const src=!isLive(c)&&https(c.url)?'':(isLive(c)?'':'');
 return `<article class="card" data-id="${esc(c.id)}"><div class="lart">${media(c)}</div><div class="meta"><span class="topic">${gl(c.t)}${esc(label(c))}<span class="mins">${isLive(c)?esc([c.s,when(c.d)].filter(Boolean).join(', ')):mins(c)+' min'}</span></span>${c.fresh?'<span class="pill">Fresh</span>':''}</div><h2>${esc(c.ti)}</h2>${c.h?`<p class="hook">${esc(c.h)}</p>`:''}${c.credit?`<p class="credit">${esc(c.credit)}</p>`:''}${(c.b||[]).map(p=>`<p class="t">${esc(p)}</p>`).join('')}${c.u?`<div class="take"><span class="lab">Takeaway</span><p>${esc(c.u)}</p></div>`:''}${orig}${disc}${c.q?`<div class="quiz"><p class="qq">${esc(c.q)}</p><div class="opts">${opts}</div></div>`:''}<div class="acts"><button class="btn${sv?' on':''}" data-act="save" aria-pressed="${sv}">${ic.save}${sv?'Saved':'Save'}</button>${'speechSynthesis' in window?`<button class="btn" data-act="listen">${ic.listen}<span>Listen</span></button>`:''}<button class="btn" data-act="share">${ic.share}<span>Share</span></button></div></article>`};
 const slide=(c,hint)=>{const a=st.ans[c.id],sv=st.saved.includes(c.id),done=a!=null,isNew=isLive(c)&&!st.seen[c.id];
 const qs=c.q?(done?(a===c.a?'Quiz done, you got it right':'Quiz done'):'1 quick question inside'):(isLive(c)?esc(c.s||''):'');
-return `<section class="slide" data-id="${esc(c.id)}"><div class="sc">${media(c,'slide')}<div class="scrim"></div><div class="tags"><span class="tag">${esc(label(c))}</span>${isNew?'<span class="tag fr">New</span>':(c.fresh?'<span class="tag fr">Fresh</span>':'')}${isLive(c)&&c.d?`<span class="tag">${esc(when(c.d))}</span>`:''}</div><div class="sb"><div class="tx"><h2>${esc(c.ti)}</h2>${c.h?`<p class="hk">${esc(c.h)}</p>`:''}<div class="sa"><button class="go" data-open="${esc(c.id)}">Read the story<span>${mins(c)} min</span></button><span class="qs${done?' dn':''}">${qs}</span></div>${hint?'<p class="hint">Scroll up for the next story</p>':''}</div><div class="rail"><button class="rb${sv?' on':''}" data-act="save" aria-pressed="${sv}">${ic.save}<span>${sv?'Saved':'Save'}</span></button><button class="rb" data-act="share">${ic.share}<span>Share</span></button></div></div></div></section>`};
+return `<section class="slide" data-id="${esc(c.id)}"><div class="sc">${media(c,'slide')}<div class="scrim"></div><div class="tags"><span class="tag">${esc(label(c))}</span>${isNew?'<span class="tag fr">New</span>':(c.fresh?'<span class="tag fr">Fresh</span>':'')}${isLive(c)&&c.d?`<span class="tag">${esc(when(c.d))}</span>`:''}</div><div class="sb"><div class="tx"><h2>${esc(c.ti)}</h2>${c.h?`<p class="hk">${esc(c.h)}</p>`:''}<div class="sa"><button class="go" data-open="${esc(c.id)}">Read the story<span>${mins(c)} min</span></button><span class="qs${done?' dn':''}">${qs}</span></div>${hint?'<p class="hint">'+(coarse?'Swipe':'Scroll')+' up for the next story</p>':''}</div><div class="rail"><button class="rb${sv?' on':''}" data-act="save" aria-pressed="${sv}">${ic.save}<span>${sv?'Saved':'Save'}</span></button><button class="rb" data-act="share">${ic.share}<span>Share</span></button></div></div></div></section>`};
 
 /* spaced review slides */
 const revAns={},revMsg={},shownR=new Set();
@@ -408,7 +430,7 @@ const build=()=>{const L=liveOn(),fresh=L.filter(c=>!st.seen[c.id]),old=L.filter
 const endSlide=()=>`<section class="slide end"><div class="sc">${art({id:'end'+round,t:'More'},'slide')}<div class="scrim full"></div><div class="sb col"><h2>You're all caught up</h2><p class="hk">Refresh for the newest stories, or keep scrolling to see everything again in a new order.</p><button class="go" data-act="refresh">Refresh now</button></div></div></section>`;
 const more=n=>{let h='';for(let i=0;i<n;i++){if(!queue.length){round++;build();h+=endSlide()}const c=queue.shift();if(!c)break;let hint=false;if(!hinted){hinted=true;hint=st.rd.length+Object.keys(st.ans).length<3}h+=slide(c,hint);if(++sinceR>=5){const d=dueIds();if(d.length){shownR.add(d[0]);h+=rcard(byId(d[0]));sinceR=0}}}sent.insertAdjacentHTML('beforebegin',h)};
 const fill=()=>{if($('v-today').hidden||!feed.clientHeight)return;let k=0;while(sent.offsetTop-feed.scrollTop<feed.clientHeight*5&&k++<8)more(3)};
-const resetFeed=()=>{round=0;sinceR=2;hinted=false;shownR.clear();build();feed.querySelectorAll('.slide').forEach(x=>x.remove());feed.scrollTop=0;more(5);fill();markSeen()};
+const resetFeed=()=>{feed.removeAttribute('aria-busy');round=0;sinceR=2;hinted=false;shownR.clear();build();feed.querySelectorAll('.slide').forEach(x=>x.remove());feed.scrollTop=0;more(5);fill();markSeen()};
 const curSlide=()=>feed.querySelectorAll('.slide')[cur()];
 let seenT=0;const markSeen=()=>{clearTimeout(seenT);seenT=setTimeout(()=>{const s=curSlide();if(s&&s.dataset.id&&!st.seen[s.dataset.id]&&byId(s.dataset.id)&&isLive(byId(s.dataset.id))){st.seen[s.dataset.id]=today;persist()}},700)};
 let fq=0;feed.addEventListener('scroll',()=>{if(!fq)fq=requestAnimationFrame(()=>{fq=0;fill();markSeen()})},{passive:true});
@@ -440,9 +462,9 @@ const toast=(m,ms=2600)=>{const t=$('toast');t.textContent=m;t.hidden=false;clea
 const fetchAll=async()=>{const need=new Set(LIVE.filter(s=>!st.off.includes(s.k)).map(s=>LOADER[s.k]));const res=await Promise.allSettled(SRC.filter(s=>need.has(s.k)).map(s=>s.load().then(v=>[s.k,v])));const ok={},items=[];res.forEach((r,i)=>{const k=SRC.filter(s=>need.has(s.k))[i].k;if(r.status==='fulfilled'){ok[k]=true;items.push(...r.value[1])}else ok[k]=false});return {ok,items}};
 const refresh=async(manual)=>{if(loading)return;loading=true;$('rf').classList.add('spin');if(manual){ptr.textContent='Refreshing';ptr.classList.add('on')}
 try{const {ok,items}=await fetchAll();const okAny=Object.values(ok).some(Boolean);if(okAny){const keepOld=live.filter(c=>ok[LOADER[c.src]]===false);const m=new Map();[...items,...keepOld].forEach(c=>{if(c&&c.id&&c.ti)m.set(c.id,c)});const before=new Set(live.map(c=>c.id));live=[...m.values()];cache={at:Date.now(),items:live,ok};saveCache();const nNew=live.filter(c=>!before.has(c.id)&&!st.seen[c.id]).length,unseen=live.filter(c=>!st.seen[c.id]).length;
-if(manual||cur()===0||!feed.querySelector('.slide')){resetFeed();toast(nNew?`${nNew} new ${nNew===1?'story':'stories'}`:(unseen?`${unseen} stories you haven't seen`:'Up to date'))}else if(nNew){toast(`${nNew} new stories. Tap refresh to see them`,4000)}
-if(!$('v-topics').hidden)drawSources()}else{toast(navigator.onLine===false?'You are offline. Showing saved stories':'Could not reach the sources. Showing saved stories',3500);if(!feed.querySelector('.slide'))resetFeed()}}
-catch(e){toast('Could not refresh just now',3000);if(!feed.querySelector('.slide'))resetFeed()}
+if(manual||cur()===0||!feed.querySelector('.slide:not(.skel)')||feed.querySelector('.skel')){resetFeed();toast(nNew?`${nNew} new ${nNew===1?'story':'stories'}`:(unseen?`${unseen} stories you haven't seen`:'Up to date'))}else if(nNew){toast(`${nNew} new stories. Tap refresh to see them`,4000)}
+if(!$('v-topics').hidden)drawSources()}else{toast(navigator.onLine===false?'You are offline. Showing saved stories':'Could not reach the sources. Showing saved stories',3500);if(!feed.querySelector('.slide:not(.skel)'))resetFeed()}}
+catch(e){toast('Could not refresh just now',3000);if(!feed.querySelector('.slide:not(.skel)'))resetFeed()}
 loading=false;$('rf').classList.remove('spin');ptr.classList.remove('on')};
 $('rf').onclick=()=>{tab('today');refresh(true)};
 let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>20*60e3)refresh(false)}); setInterval(()=>{if(!document.hidden&&Date.now()-(cache.at||0)>30*60e3)refresh(false)},5*60e3); /* auto-refresh: an open, visible tab pulls fresh cards every 30 minutes, no scheduler needed */
@@ -487,9 +509,12 @@ else if(act==='listen'&&'speechSynthesis' in window){const lb=b.lastChild;if(spe
 });
 
 /* ---------- start ---------- */
-lay();stats();resetFeed();
-const stale=Date.now()-(cache.at||0)>5*60e3||!live.length;
-if(stale)refresh(false);
+lay();stats();
+/* After a long time away (or on a first visit) show a loading screen instead of yesterday's cards, then swap in today's stories. */
+const age=Date.now()-(cache.at||0),longAway=age>30*60e3||!live.length;
+const showSkel=()=>{feed.querySelectorAll('.slide').forEach(x=>x.remove());feed.setAttribute('aria-busy','true');sent.insertAdjacentHTML('beforebegin','<section class="slide skel" aria-label="Loading"><div class="sc"><span class="bone b-tag"></span><span class="bone b-art"></span><div class="sb col"><p class="lbl" role="status">Getting today\'s stories</p><span class="bone b-h"></span><span class="bone b-h2"></span><span class="bone b-p"></span><span class="bone b-p2"></span><span class="bone b-go"></span></div></div></section>')};
+if(longAway){showSkel();setTimeout(()=>{if(feed.querySelector('.skel'))resetFeed()},12000);refresh(false)}
+else{resetFeed();if(age>5*60e3)refresh(false)}
 }
 </script>
 </body></html>
