@@ -76,12 +76,16 @@ You need the latest AWS CLI v2 and an AWS account signed in (`aws login`).
 
 ```bash
 aws amplifygen3 app list                     # checks your credentials
+# optional, before the first deploy: your free key from api.nasa.gov, in both environments
+# (variables take effect on the next deployment, and an unnamed environment means preview only)
+printf %s "$NASA_API_KEY" | aws amplifygen3 var set NASA_API_KEY --secret -e preview -e production
 aws amplifygen3 deploy                       # builds in the cloud and prints the preview URL
-aws amplifygen3 var set NASA_API_KEY --secret   # optional: your free key from api.nasa.gov
 aws amplifygen3 deploy -e production         # when the preview looks right
 ```
 
-To deploy on every push, connect the repository: `aws amplifygen3 app edit --git . --git-branch main`.
+The app name in `amplify.jsonc` (`curio`) becomes your `<name>.amplify.app` URL, so give your copy its own name there before the first deploy.
+
+To deploy on every push, connect the repository: `aws amplifygen3 app edit --git .`. Without `--git-branch`, production tracks the repository's default branch (`master` here) and preview every other branch; pass `--git-branch <branch>` only to pick a different one.
 
 How the Amplify skill from the Agent Toolkit for AWS was used is in [docs/agent-toolkit.md](docs/agent-toolkit.md).
 
