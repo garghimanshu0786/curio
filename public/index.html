@@ -445,7 +445,7 @@ if(!$('v-topics').hidden)drawSources()}else{toast(navigator.onLine===false?'You 
 catch(e){toast('Could not refresh just now',3000);if(!feed.querySelector('.slide'))resetFeed()}
 loading=false;$('rf').classList.remove('spin');ptr.classList.remove('on')};
 $('rf').onclick=()=>{tab('today');refresh(true)};
-let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>20*60e3)refresh(false)});
+let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>20*60e3)refresh(false)}); setInterval(()=>{if(!document.hidden&&Date.now()-(cache.at||0)>30*60e3)refresh(false)},5*60e3); /* auto-refresh: an open, visible tab pulls fresh cards every 30 minutes, no scheduler needed */
 
 /* ---------- explore, saved, sources ---------- */
 let topic='All';

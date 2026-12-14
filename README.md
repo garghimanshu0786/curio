@@ -8,6 +8,14 @@ Built for the **AWS Amplify Your Ideas** hackathon (category: `#daily-life-enhan
 - **Demo video:** _added after recording_
 - **Article:** _added after publishing on AWS Builder Center_
 
+## Content stays fresh by itself
+
+No scheduler, cron job or extra AWS service is involved, so there is nothing to maintain and nothing billed outside the Amplify plan:
+
+- The `/api` server shares each source's answer for at most 10 minutes, then fetches it again on the next request.
+- The app loads fresh cards when it opens (if its saved copy is over 5 minutes old), when you come back after 20 minutes away, and every 30 minutes while a tab stays open.
+- If a source is down, the server serves its last good copy for up to 6 hours.
+
 ## What it does
 
 - **One story per screen.** Vertical snap scrolling: one swipe, wheel tick, trackpad flick or arrow key moves exactly one card.
