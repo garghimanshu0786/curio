@@ -4,7 +4,7 @@ Curio is a TikTok-style feed for curious people. Every swipe is one full-screen 
 
 Built for the **AWS Amplify Your Ideas** hackathon (category: `#daily-life-enhancement`) with the new AWS Amplify (Gen 3) and the Amplify skill from the Agent Toolkit for AWS.
 
-- **Live app:** _added after the first Amplify deploy_
+- **Live app (preview):** https://preview-bgxg--curio.amplify.app
 - **Demo video:** _added after recording_
 - **Article:** _added after publishing on AWS Builder Center_
 

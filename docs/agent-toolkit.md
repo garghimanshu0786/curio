@@ -41,4 +41,32 @@ Kiro, Cursor, Codex and other agents: `aws configure agent-toolkit` (AWS CLI 2.3
 
 - [ ] Screenshot of `/plugin list` showing the plugin installed
 - [ ] Agent transcript of the first `aws amplifygen3 deploy` run through the skill
-- [ ] Screenshot of the deploy output with the live URL
+- [x] Deploy output with the live URL (log below)
+
+## First deploy, following the skill (14 Dec 2026)
+
+Run in AWS CloudShell (us-east-1) in the order the skill's Critical Rules set: credentials first, local build, `preview` before `production`.
+
+```
+$ aws amplifygen3 app list
+No apps found in this account and region.
+
+$ npm test && npm run build
+# tests 4, pass 4, fail 0
+Curio check passed: index.html 91 KB
+
+$ aws amplifygen3 create --name curio
+Environments created:
+  - preview  (default)
+  - production
+
+$ aws amplifygen3 deploy
+DeploymentID 57zjw00r3k created in Environment preview!
+  ✓ Built in 4.3s
+  ✓ Deployed in 8.9s
+  ✓ Deployment succeeded! (15s)
+  Visit:    https://preview-bgxg--curio.amplify.app
+✓ https://preview-bgxg--curio.amplify.app answers 200
+```
+
+Checked after the deploy: `/api/health` answers `{"ok":true,...}`, `/api/p` returns live Spaceflight News results, and a source outside the allowlist gets `400`.
