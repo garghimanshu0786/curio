@@ -70,3 +70,17 @@ DeploymentID 57zjw00r3k created in Environment preview!
 ```
 
 Checked after the deploy: `/api/health` answers `{"ok":true,...}`, `/api/p` returns live Spaceflight News results, and a source outside the allowlist gets `400`.
+
+## Production deploy (14 Dec 2026)
+
+Before promoting, `aws amplifygen3 env get --env production` showed no URL yet, instant rollout, scoped permissions, no git connection and no paid features. The account is on the free Basic plan.
+
+```
+$ aws amplifygen3 deploy -e production
+✓ Deployment succeeded! (17s)
+  DeploymentID: xfnagsg20r
+  Visit:    https://curio.amplify.app
+✓ https://curio.amplify.app answers 200
+```
+
+Checked after the deploy: `/api/health` answers `{"ok":true,...}`, the home page returns `200`, and `/api/p` returns live Spaceflight News results.
