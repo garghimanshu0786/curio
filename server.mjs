@@ -92,7 +92,6 @@ export const READS = [
   { k: 'noema', name: 'Noema', topic: 'Ideas', url: 'https://www.noemamag.com/feed/', site: 'noemamag.com' },
   { k: 'smithsonian', name: 'Smithsonian Magazine', topic: 'History', url: 'https://www.smithsonianmag.com/rss/latest_articles/', site: 'smithsonianmag.com' },
   { k: 'jstor', name: 'JSTOR Daily', topic: 'History', url: 'https://daily.jstor.org/feed/', site: 'daily.jstor.org' },
-  { k: 'hakai', name: 'Hakai Magazine', topic: 'Science', url: 'https://hakaimagazine.com/feed/', site: 'hakaimagazine.com' },
   { k: 'undark', name: 'Undark', topic: 'Science', url: 'https://undark.org/feed/', site: 'undark.org' },
   { k: 'sciencenews', name: 'Science News', topic: 'Science', url: 'https://www.sciencenews.org/feed', site: 'sciencenews.org' },
   { k: 'eo', name: 'NASA Earth Observatory', topic: 'Space', url: 'https://earthobservatory.nasa.gov/feeds/image-of-the-day.rss', site: 'nasa.gov' },
@@ -274,16 +273,18 @@ export const dyk = () => memo('dyk', 3 * 3600e3, async () => {
   const W = 'https://en.wikipedia.org/w/api.php?format=json&formatversion=2&';
   const revs = JSON.parse(await fetchText(W + 'action=query&prop=revisions&titles=Template:Did_you_know&rvlimit=60&rvprop=ids%7Ctimestamp', { accept: 'application/json' })).query.pages[0].revisions || [];
   const pick = []; for (const r of revs) { const t = Date.parse(r.timestamp); if (!pick.length || Date.parse(pick[pick.length - 1].timestamp) - t > 10 * 3600e3) pick.push(r); if (pick.length >= 8) break; }
-  const pages = await Promise.allSettled(pick.map(r => fetchText(W + 'action=parse&prop=text&oldid=' + r.revid, { accept: 'application/json' }).then(t => JSON.parse(t).parse.text)));
-  const html = pages.map(r => r.status === 'fulfilled' ? r.value : '').join('\n');
+  // A few at a time: Wikipedia turns away bursts of parse requests.
+  const pages = await pool(pick, 3, r => fetchText(W + 'action=parse&prop=text&oldid=' + r.revid, { accept: 'application/json' }).then(t => JSON.parse(t).parse.text));
+  const html = pages.filter(Boolean).join('\n');
   const hooks = parseDyk(html, 48);
   if (!hooks.length) throw new Error('no hooks');
-  const sums = await pool(hooks, 12, h => fetchText(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(h.title.replace(/ /g, '_'))}`, { accept: 'application/json', ms: 4000 }).then(JSON.parse));
+  const sums = await pool(hooks, 6, h => fetchText(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(h.title.replace(/ /g, '_'))}`, { accept: 'application/json', ms: 6000 }).then(JSON.parse));
   const items = hooks.map((h, i) => { const p = sums[i]; if (!p || !p.extract || p.type === 'disambiguation') return null; return { id: 'dyk' + Buffer.from(h.title).toString('base64url').slice(0, 24), hook: h.hook, title: text(p.titles && p.titles.normalized || p.title || h.title), desc: text(p.description || ''), extract: text(p.extract), img: httpsOnly(wimgOf(p)), url: httpsOnly(p.content_urls && p.content_urls.mobile && p.content_urls.mobile.page) || `https://en.wikipedia.org/wiki/${encodeURIComponent(h.title.replace(/ /g, '_'))}` }; }).filter(Boolean);
   // Lead with hooks that have a picture, and leave out quick bios of living entertainers, athletes and candidates: they read as trivia, not curiosities.
-  const ranked = items.filter(x => !(BIO.test(x.desc) && /\b(born \d{4}|\(born)/i.test(x.desc + ' ' + x.extract.slice(0, 200)))).sort((a, b) => (b.img ? 1 : 0) - (a.img ? 1 : 0));
+  const ranked = items.filter(x => !ONLINE.test(x.desc) && !(BIO.test(x.desc) && /\b(born \d{4}|\(born)/i.test(x.desc + ' ' + x.extract.slice(0, 200)))).sort((a, b) => (b.img ? 1 : 0) - (a.img ? 1 : 0));
   return JSON.stringify({ at: new Date().toISOString(), items: ranked.length >= 8 ? ranked : items });
 });
+const ONLINE = /\b(youtuber|vtuber|virtual youtuber|influencer|streamer|tiktoker|podcaster)\b/i;
 const BIO = /\b(politician|youtuber|vtuber|influencer|podcaster|actor|actress|singer|rapper|footballer|cricketer|athlete|basketball|baseball|wrestler|model|television presenter|businessman|businesswoman|beauty pageant)\b/i;
 const ROUTES = { '/api/reads': reads, '/api/hn': hnBest, '/api/dyk': dyk };
 
