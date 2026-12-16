@@ -71,3 +71,16 @@ Himanshu named a list; each was checked for an official public feed on 16 Dec 20
 | nealstephenson.substack.com | Added: Substack feed, full text for free posts. |
 
 Added for "all the great sources": Simon Willison (simonwillison.net/atom/entries/, long-form posts, full text), Dan Luu (danluu.com/atom.xml, full text), Lilian Weng's Lil'Log (excerpts, site allows framing) and Astral Codex Ten (full text). Interconnects was left out because its feed cuts posts off with "Read more", and Works in Progress because its feed did not answer.
+
+## The reading view (16 Dec 2026)
+
+Himanshu asked for a better in-app reading experience and said the embedded page looked like a pop-up. What Curio borrowed:
+
+| From | What | In Curio |
+|---|---|---|
+| [Readwise Reader](https://docs.readwise.io/reader/docs/faqs/appearance) | Serif or sans, adjustable size (default 20px), line width, several reading themes with light and dark versions | Aa menu: nine sizes from 15 to 27px (default 19px), Serif or Sans, Auto, Paper, Sepia, Night |
+| [Baymard](https://baymard.com/blog/line-length-readability) | Body lines of 50 to 75 characters | Column of 34em, which scales with the text size |
+| Instapaper and Safari Reader | Full-screen view, chrome that hides while you read | Full-screen reader, top bar hides as you scroll down and returns as you scroll up |
+| Reading apps in general | Progress and time left, resume where you stopped | Progress line, "N min left", place kept for pieces of 3 min or more |
+
+Embedded pages now fill the screen (up to 1280px wide on desktop) under the same bar, with a skeleton and a thin loading line instead of a small boxed frame. Excerpts fade out at the end and lead into a "Continue reading" card that says the publisher shares only the opening.
