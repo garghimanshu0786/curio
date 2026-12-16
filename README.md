@@ -14,18 +14,28 @@ No scheduler, cron job or extra AWS service is involved, so there is nothing to 
 
 - The `/api` server shares each source's answer for at most 10 minutes, then fetches it again on the next request.
 - The app loads fresh cards when it opens (if its saved copy is over 5 minutes old), when you come back after 20 minutes away, and every 30 minutes while a tab stays open.
-- If a source is down, the server serves its last good copy for up to 6 hours.
+- If a source is down, the server serves its last good copy (up to 6 hours for NASA and Wikipedia, up to a day for the curated lists).
 
-After more than 30 minutes away, or on a first visit, Curio shows a short loading screen (a skeleton of a story card) instead of the stories from your last visit, then opens on today's newest stories. If the sources are slow, it falls back to your saved stories after 12 seconds.
+After more than 30 minutes away, or on a first visit, Curio shows a short loading screen (a skeleton of a story card) instead of the stories from your last visit, then opens on today's newest stories as soon as the first sources answer. If the sources are slow, it falls back to your saved stories after 8 seconds.
+
+### Refreshing never moves the story you are reading
+
+Curio follows the pattern news apps like Google News and SmartNews use, and the guidance in Material Design's [swipe-to-refresh pattern](https://m1.material.io/patterns/swipe-to-refresh.html) and Nielsen Norman Group's [advice on saving scroll position](https://www.nngroup.com/articles/saving-scroll-position/):
+
+- Background updates are quiet. Each source is added the moment it answers, and new stories line up right after the card on screen, so nothing jumps.
+- A small "3 new stories next" pill tells you what arrived; tap it to go straight there.
+- Pull down (or press refresh) to check now. The spinner turns as you pull, says "Release to refresh" past the threshold and shows when the feed last updated. Afterwards it takes you to the first new story, or tells you that you're up to date.
+- Coming back online refreshes too.
 
 ## What it does
 
 - **One story per screen.** Vertical snap scrolling: one swipe, wheel tick, trackpad flick or arrow key moves exactly one card.
-- **The best sources, not headlines.** Curio's server gathers three curated lists and refreshes them by itself:
-  - **Long reads** (`/api/reads`): the newest pieces from Quanta Magazine, Aeon, Atlas Obscura, Nautilus, Psyche, Knowable Magazine, The Public Domain Review and Noema, read from each magazine's own public RSS feed. Curio shows only what a feed reader shows: the title, the magazine's own standfirst as the hook, its picture, a short opening of about 90 words when the feed carries it, and a link to read the rest on the magazine's site.
-  - **Did you know** (`/api/dyk`): Wikipedia's hand-picked "Did you know" hooks from the Main Page and recent additions, each paired with its article's summary and picture (CC BY-SA, linked to the article).
-  - **Best of Hacker News** (`/api/hn`): the week's most-voted stories (over 200 points), with headline news sites, Ask HN and PDFs left out. Each card uses the linked page's own summary and picture.
-  - Plus NASA's Astronomy Picture of the Day and Wikipedia's featured article, picture of the day and "on this day" (with a "which year?" quiz).
+- **The best sources, not headlines.** Curio's server gathers three curated lists, checks every item for quality and refreshes them by itself:
+  - **Long reads** (`/api/reads`): the newest pieces from 16 magazines (Quanta Magazine, Aeon, Smithsonian, JSTOR Daily, Atlas Obscura, Nautilus, Undark, Science News, NASA Earth Observatory, Colossal, Psyche, Knowable Magazine, The Marginalian, Our World in Data, The Public Domain Review and Noema), read from each magazine's own public RSS feed. Teasers with only a one-line standfirst, sponsored posts, fundraising and newsletter posts, and pieces older than about 10 weeks are left out; when a feed's standfirst or picture is thin, Curio reads the article page's own summary and share image instead. Curio shows only what a feed reader shows: the title, the magazine's own standfirst as the hook, its picture, a short opening of about 90 words when the feed carries it, and a link to read the rest on the magazine's site.
+  - **Did you know** (`/api/dyk`): Wikipedia's hand-picked "Did you know" hooks from the Main Page and recent additions, each paired with its article's summary and picture (CC BY-SA, linked to the article). Hooks about living celebrities, athletes and politicians are dropped when there are enough others.
+  - **Best of Hacker News** (`/api/hn`): the week's most-voted stories (over 200 points), with headline news sites, Ask HN, Show HN, product launch and home pages, and PDFs left out, and repeat stories about the same thing merged. Each card uses the linked page's own summary and picture, cut at a whole sentence.
+  - Plus NASA's Astronomy Picture of the Day (from APOD's own feed on science.nasa.gov, with the api.nasa.gov API as a fallback) and Wikipedia's featured article, picture of the day and "on this day" (with a "which year?" quiz).
+- **Your own sources.** In Sources, paste any blog, magazine or news site (or its RSS link), or type a topic to follow it on Google News, or tap a Google News section such as Science or World. Curio finds the site's feed, shows its stories in your feed and lets you switch each one off or remove it. Your list stays in your browser. Google News cards have no pictures, because its feed carries none, and their links open on Google News before the publisher's page.
 - **Crafted like a magazine.** A serif for headlines and reading, a small kicker naming the source, one idea per screen, a picture that settles as the card arrives, and a read-more sheet that opens on the hook, then "How it begins", then a clear link to the full piece and a "Next story" button.
 - **38 evergreen curios** with written quizzes, so the feed is never empty, even offline.
 - **Learning loop.** Daily goal, streak, saves, and spaced reviews (1, 3, 7, 21 and 60 days) for quiz answers.
@@ -41,9 +51,10 @@ scripts/check.mjs   the build step: checks the files Amplify will publish
 test/               unit tests for the API (node --test)
 ```
 
-The browser asks Curio's own API for the curated lists (`/api/reads`, `/api/hn`, `/api/dyk`) and for the NASA and Wikipedia feeds (`/api/p?u=<source URL>`). The API:
+The browser asks Curio's own API for the curated lists (`/api/reads`, `/api/hn`, `/api/dyk`), for the NASA and Wikipedia feeds (`/api/p?u=<source URL>`) and for your own sources (`/api/feed?u=<site or feed URL>`). The API:
 
 - only fetches from the allowed sources, over HTTPS, so it is not an open proxy (the curated lists also read the pages those sources link to, for their summary and picture, and never private addresses);
+- reads your own sources only from public HTTPS addresses: it resolves every host first and refuses private, local and cloud metadata addresses, checks each redirect the same way, and caps the size of what it reads;
 - caches every answer for 10 minutes and shares it with all visitors, so one busy minute costs each source one request;
 - keeps serving the last good copy for up to 6 hours if a source goes down;
 - swaps in the deployment's own NASA key (`NASA_API_KEY`, an Amplify secret) for NASA's rate-limited demo key.
@@ -95,7 +106,7 @@ Curio is built to stay inside the free Amplify Basic plan: static files from the
 
 ## Credits
 
-Stories, pictures and data belong to their sources: Quanta Magazine, Aeon, Atlas Obscura, Nautilus, Psyche, Knowable Magazine, The Public Domain Review, Noema, NASA, Wikipedia and Wikimedia Commons contributors, Hacker News and the sites it links to. Curio shows only a title, the source's own summary, its picture and a short opening, and every card links back to the original.
+Stories, pictures and data belong to their sources: Quanta Magazine, Aeon, Smithsonian Magazine, JSTOR Daily, Atlas Obscura, Nautilus, Undark, Science News, NASA Earth Observatory, Colossal, Psyche, Knowable Magazine, The Marginalian, Our World in Data, The Public Domain Review, Noema, NASA, Wikipedia and Wikimedia Commons contributors, Hacker News and the sites it links to, and Google News and the publishers it links to. Curio shows only a title, the source's own summary, its picture and a short opening, and every card links back to the original.
 
 ## License
 

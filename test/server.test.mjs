@@ -80,3 +80,82 @@ test('strips feed boilerplate from standfirsts', async () => {
   const [a] = parseFeed('<rss><item><title>The whole of capitalism</title><link>https://aeon.co/essays/x</link><description>The economic order that made the modern world is as much Asian as European. Only its full history can explain the present - by Sven Beckert Read on Aeon</description></item></rss>');
   assert.equal(a.dek, 'The economic order that made the modern world is as much Asian as European. Only its full history can explain the present');
 });
+
+test('your own sources: only public https addresses', async () => {
+  const { publicUrl } = await import('../server.mjs');
+  const pub = async () => [{ address: '93.184.216.34', family: 4 }];
+  const priv = async () => [{ address: '10.0.0.5', family: 4 }];
+  assert.equal((await publicUrl('http://example.com/feed', pub)).toString(), 'https://example.com/feed');
+  assert.equal(await publicUrl('https://example.com/feed', priv), null);
+  assert.equal(await publicUrl('https://169.254.169.254/latest/meta-data', pub), null);
+  assert.equal(await publicUrl('https://localhost/feed', pub), null);
+  assert.equal(await publicUrl('https://example.com:8443/feed', pub), null);
+  assert.equal(await publicUrl('ftp://example.com/feed', pub), null);
+  assert.equal(await publicUrl('https://metadata.internal/x', pub), null);
+  assert.equal(await publicUrl('https://example.com/x', async () => [{ address: '::ffff:127.0.0.1', family: 6 }]), null);
+});
+
+test('your own sources: finds a site feed, reads Google News headlines', async () => {
+  const { feedLink, googleNews, parseFeed } = await import('../server.mjs');
+  assert.equal(feedLink('<head><link rel="alternate" type="application/rss+xml" title="RSS" href="/feed.xml"></head>', 'https://blog.example.com/post'), 'https://blog.example.com/feed.xml');
+  assert.equal(feedLink('<head><link rel="stylesheet" href="/a.css"></head>', 'https://x.com/'), '');
+  const xml = '<rss><channel><title>"isro" - Google News</title><item><title>ISRO launches a new satellite - The Hindu</title><link>https://news.google.com/rss/articles/abc</link><description>&lt;a href="x"&gt;ISRO launches a new satellite&lt;/a&gt;&amp;nbsp;&lt;font&gt;The Hindu&lt;/font&gt;</description><pubDate>Tue, 15 Dec 2026 08:00:00 GMT</pubDate><source url="https://www.thehindu.com">The Hindu</source></item></channel></rss>';
+  const [a] = googleNews(parseFeed(xml));
+  assert.equal(a.title, 'ISRO launches a new satellite');
+  assert.equal(a.site, 'The Hindu');
+  assert.equal(a.dek, '');
+  assert.equal(a.url, 'https://news.google.com/rss/articles/abc');
+});
+
+test('/api/feed reads a feed the person added, and refuses private addresses', async () => {
+  const m = await import('../server.mjs');
+  m.net.lookup = async h => [{ address: h === 'inside.example' ? '192.168.1.4' : '93.184.216.34', family: 4 }];
+  const long = 'A long and well-made story about how rivers carve canyons over millions of years, told by a geologist.';
+  globalThis.fetch = async u => new Response(String(u).includes('/feed') ? `<rss><channel><title>River Notes</title><item><title>Canyons</title><link>https://rivers.example/canyons</link><description>${long}</description><enclosure url="https://rivers.example/c.jpg" type="image/jpeg"/></item></channel></rss>` : '<html><head><link rel="alternate" type="application/atom+xml" href="/feed"></head></html>', { status: 200 });
+  const call = async q => { let st, body; await m.handle({ method: 'GET', url: '/api/feed?u=' + encodeURIComponent(q) }, { writeHead: s => { st = s; }, end: b => { body = b; } }); return { st, j: JSON.parse(body) }; };
+  const a = await call('https://rivers.example/');
+  assert.equal(a.st, 200);
+  assert.equal(a.j.title, 'River Notes');
+  assert.equal(a.j.items[0].title, 'Canyons');
+  assert.equal(a.j.items[0].img, 'https://rivers.example/c.jpg');
+  assert.equal((await call('https://inside.example/feed')).st, 400);
+  assert.equal((await call('file:///etc/passwd')).st, 400);
+});
+
+test('quality: drops one-line teasers, sponsored posts and duplicate stories', async () => {
+  const { polish, dedupe } = await import('../server.mjs');
+  const now = Date.parse('2026-12-16T00:00:00Z');
+  const items = [
+    { title: 'How bats see around corners', url: 'https://nautil.us/bats/', dek: 'They can use acoustic mirrors', img: 'https://nautil.us/b.jpg', date: '2026-12-15T00:00:00Z' },
+    { title: 'Eating your way across the Keys', url: 'https://nautil.us/keys/', dek: 'A long enough standfirst that would otherwise pass every single rule here.', cats: 'Sponsored', img: '', date: '2026-12-15T00:00:00Z' },
+    { title: 'An old story', url: 'https://nautil.us/old/', dek: 'A long enough standfirst that would otherwise pass every single rule here.', img: '', date: '2026-01-01T00:00:00Z' },
+  ];
+  const meta = async u => ({ description: u.includes('bats') ? 'Big brown bats bounce their calls off walls to find insects hiding behind obstacles, a new study finds.' : '', image: '' });
+  const out = await polish(items, { site: 'nautil.us', meta, now });
+  assert.deepEqual(out.map(x => x.title), ['How bats see around corners']);
+  assert.match(out[0].dek, /^Big brown bats/);
+  assert.equal(dedupe([{ title: 'GitHub Sponsors took a $1k fee' }, { title: 'GitHub Sponsors is still not paying devs' }]).length, 1);
+});
+
+test('batches Wikipedia intros 20 to a request and follows redirects', async () => {
+  const m = await import('../server.mjs');
+  const titles = Array.from({ length: 25 }, (_, i) => 'Item ' + i);
+  const calls = [];
+  const get = async u => {
+    calls.push(u);
+    const asked = decodeURIComponent(u.split('titles=')[1]).split('|');
+    return JSON.stringify({ query: {
+      redirects: asked.includes('Item 0') ? [{ from: 'Item 0', to: 'Item Zero' }] : [],
+      pages: asked.map(t => t === 'Item 0' ? { title: 'Item Zero', extract: 'Item Zero is a long enough opening paragraph about the thing.', pageprops: { 'wikibase-shortdesc': 'A thing' }, original: { source: 'https://upload.wikimedia.org/a.jpg', width: 800 } }
+        : t === 'Item 1' ? { title: t, extract: 'Item 1 may refer to several different things in this list.', pageprops: { disambiguation: '' } }
+        : t === 'Item 2' ? { title: t, missing: true } : { title: t, extract: t + ' is a long enough opening paragraph about the thing.' })
+    } });
+  };
+  const out = await m.wikiIntros(titles, get);
+  assert.equal(calls.length, 2);
+  assert.equal(out.get('Item 0').title, 'Item Zero');
+  assert.equal(out.get('Item 0').desc, 'A thing');
+  assert.equal(out.get('Item 0').img, 'https://upload.wikimedia.org/a.jpg');
+  assert.ok(!out.has('Item 1') && !out.has('Item 2'));
+  assert.equal(out.size, 23);
+});
