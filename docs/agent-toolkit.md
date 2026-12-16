@@ -128,3 +128,15 @@ $ aws amplifygen3 deploy -e production
 ```
 
 Checked after the deploy: the home page returns `200` with the classics in it, `/api/essay?k=cl-hat` returns 6 paragraphs (1,327 words), an unknown key returns `404`, `/api/reads` still reports 21 sources with 150 stories, and in a browser the Timeless filter lists 34 essays and Self-Reliance opens in full.
+
+## Round 4 deploy (16 Dec 2026)
+
+Branch `reader` merged to `master` as `155e9fa`: every card now opens in one in-app reader. It shows the whole article when the publisher puts it in its own RSS feed (with credit and a link), else the original page in an in-app frame when the site's `X-Frame-Options` and CSP `frame-ancestors` allow it (checked on the server by `/api/frame`, cached per site), else the excerpt with a Continue link. No AI rewrites and no scraped text. Tested on the preview first. `node --test test/*.test.mjs` passed (18 of 18) locally before the deploy.
+
+```
+$ aws amplifygen3 deploy -e production
+✓ Deployment succeeded!
+✓ https://curio.amplify.app answers 200
+```
+
+Checked after the deploy: the home page returns `200`, `/api/reads` reports 21 sources with 51 full-text stories, `/api/article` returns Noema's 994-word article, `/api/frame` says aeon.co can be framed and quantamagazine.org cannot, a bad input returns `400`, and in a browser the Noema story opens in full without a repeated opening line.
