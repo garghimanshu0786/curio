@@ -7,6 +7,8 @@
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
+import { lookup } from 'node:dns/promises';
+import { isIP } from 'node:net';
 
 const ALLOWED_HOSTS = new Set([
   'api.nasa.gov',
@@ -88,10 +90,19 @@ export const READS = [
   { k: 'knowable', name: 'Knowable Magazine', topic: 'Science', url: 'https://knowablemagazine.org/rss', site: 'knowablemagazine.org' },
   { k: 'pdr', name: 'The Public Domain Review', topic: 'History', url: 'https://publicdomainreview.org/rss.xml', site: 'publicdomainreview.org' },
   { k: 'noema', name: 'Noema', topic: 'Ideas', url: 'https://www.noemamag.com/feed/', site: 'noemamag.com' },
+  { k: 'smithsonian', name: 'Smithsonian Magazine', topic: 'History', url: 'https://www.smithsonianmag.com/rss/latest_articles/', site: 'smithsonianmag.com' },
+  { k: 'jstor', name: 'JSTOR Daily', topic: 'History', url: 'https://daily.jstor.org/feed/', site: 'daily.jstor.org' },
+  { k: 'hakai', name: 'Hakai Magazine', topic: 'Science', url: 'https://hakaimagazine.com/feed/', site: 'hakaimagazine.com' },
+  { k: 'undark', name: 'Undark', topic: 'Science', url: 'https://undark.org/feed/', site: 'undark.org' },
+  { k: 'sciencenews', name: 'Science News', topic: 'Science', url: 'https://www.sciencenews.org/feed', site: 'sciencenews.org' },
+  { k: 'eo', name: 'NASA Earth Observatory', topic: 'Space', url: 'https://earthobservatory.nasa.gov/feeds/image-of-the-day.rss', site: 'nasa.gov' },
+  { k: 'colossal', name: 'Colossal', topic: 'Art', url: 'https://www.thisiscolossal.com/feed/', site: 'thisiscolossal.com' },
+  { k: 'marginalian', name: 'The Marginalian', topic: 'Ideas', url: 'https://www.themarginalian.org/feed/', site: 'themarginalian.org' },
+  { k: 'owid', name: 'Our World in Data', topic: 'Data', url: 'https://ourworldindata.org/atom.xml', site: 'ourworldindata.org' },
 ];
 // Headline news sites: left out of the Hacker News picks so the feed stays on essays and deep dives.
 // Company launch posts are adverts, not reading, so they are left out too.
-const LAUNCHY = /(^|\.)(openai\.com|blog\.google|google\.com|deepmind\.google|anthropic\.com|apple\.com|microsoft\.com|meta\.com|about\.fb\.com|nvidia\.com|aws\.amazon\.com|mistral\.ai|x\.ai|claude\.com)$/i;
+const LAUNCHY = /(^|\.)(\w+\.google|openai\.com|blog\.google|google\.com|deepmind\.google|anthropic\.com|apple\.com|microsoft\.com|meta\.com|about\.fb\.com|nvidia\.com|aws\.amazon\.com|mistral\.ai|x\.ai|claude\.com)$/i;
 const NEWSY = /(^|\.)(nytimes|wsj|bloomberg|reuters|ft|cnbc|cnn|bbc|apnews|washingtonpost|theguardian|theverge|techcrunch|businessinsider|axios|politico|nbcnews|cbsnews|foxnews|forbes|fortune|theinformation|semafor|x|twitter|youtube|github|reddit|linkedin|substack)\.(com|co\.uk|org)$/i;
 
 const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', mdash: '—', ndash: '–', hellip: '…', eacute: 'é', copy: '©' };
@@ -104,6 +115,8 @@ const tag = (x, n) => { const m = x.match(new RegExp(`<${n}(?:\\s[^>]*)?>([\\s\\
 const httpsOnly = u => { try { const v = new URL(ents(String(u || '').trim())); return v.protocol === 'https:' ? v.toString() : ''; } catch { return ''; } };
 export const clipText = (s, n) => { s = String(s || '').trim(); if (s.length <= n) return s; const c = s.slice(0, n); const i = c.lastIndexOf(' '); return (i > n * 0.6 ? c.slice(0, i) : c).replace(/[,;:.\-\s]+$/, '') + '…'; };
 const sentences = (s, max) => { const parts = String(s || '').match(/[\s\S]*?[.!?]+["\u201d\u2019)]*(?:\s+|$)|[\s\S]+$/g) || []; let out = ''; for (const p of parts) { if ((out + p).length > max) break; out += p; } return (out || clipText(s, max)).trim(); };
+// A standfirst the feed cut off mid-sentence ("... But …") ends on its last whole sentence instead.
+export const wholeDek = s => { s = String(s || '').trim(); if (!/(…|\.\.\.|\[…\]|\[\.\.\.\])$/.test(s)) return s; const m = s.match(/^[\s\S]*[.!?]["\u201d\u2019)]*(?=\s)/); return m && m[0].length >= 60 ? m[0].trim() : s.replace(/\s*(\[…\]|\[\.\.\.\])$/, '…'); };
 const cleanDek = s => text(s).replace(/\s*The post .{0,300}? (?:first appeared|appeared first) on .{0,80}?\.?\s*$/i, '').replace(/\s+-\s+(?:by|Directed by|Video by|Film by|Words by)\s.{1,140}?\s(?:Read|Watch|Listen) on \w+\s*$/i, '').replace(/\s+(?:Read|Watch|Listen) on (?:Aeon|Psyche)\s*$/i, '').replace(/\s*(Continue reading|Read more|Read the full).{0,80}$/i, '').trim();
 
 // One RSS 2.0 or Atom feed -> [{title, url, dek, img, date, opening, minutes, author}]
@@ -132,7 +145,9 @@ export function parseFeed(xml, max = 10) {
     const nWords = fullText ? fullText.split(' ').length : 0;
     const date = text(tag(b, 'pubDate') || tag(b, 'published') || tag(b, 'updated') || tag(b, 'dc:date'));
     const author = text(tag(b, 'dc:creator') || tag(tag(b, 'author'), 'name') || '');
-    return { title, url, dek: sentences(dek, 300), img, date: isNaN(Date.parse(date)) ? '' : new Date(date).toISOString(), opening, minutes: nWords > 600 ? Math.round(nWords / 230) : 0, author: clipText(author, 60) };
+    const cats = (b.match(/<category[^>]*>([\s\S]*?)<\/category>|<category[^>]*term="([^"]+)"/gi) || []).map(c => text(c.replace(/^<category[^>]*term="([^"]+)".*$/i, '$1'))).join(' | ');
+    const source = text(tag(b, 'source'));
+    return { title, url, dek: sentences(wholeDek(dek), 300), cats, source, img, date: isNaN(Date.parse(date)) ? '' : new Date(date).toISOString(), opening, minutes: nWords > 600 ? Math.round(nWords / 230) : 0, author: clipText(author, 60) };
   }).filter(x => x.title && x.url);
 }
 
@@ -158,7 +173,7 @@ export function parseDyk(html, max = 40) {
     let title; try { title = decodeURIComponent(b[1]).replace(/_/g, ' '); } catch { continue; }
     if (/^(File|Category|Template|Wikipedia|Help|Portal):/i.test(title) || seen.has(title)) continue;
     seen.add(title);
-    hook = hook.replace(/^(\.\.\.|…)\s*/, '').replace(/\s*\((pictured|illustrated|shown)[^)]*\)/gi, '').replace(/\s+([,?])/g, '$1').trim();
+    hook = hook.replace(/\s+(['’]s\b)/g, '$1').replace(/"\s+([^"]*?)\s+"/g, '"$1"').replace(/^(\.\.\.|…)\s*/, '').replace(/\s*\((pictured|illustrated|shown)[^)]*\)/gi, '').replace(/\s+([,?])/g, '$1').trim();
     if (!/\?$/.test(hook)) hook += '?';
     out.push({ hook: 'Did you know ' + hook, title });
     if (out.length >= max) break;
@@ -187,7 +202,7 @@ const memoStore = new Map(), memoFlight = new Map();
 export async function memo(key, ttl, fn, now = Date.now()) {
   const hit = memoStore.get(key);
   if (hit && now - hit.at < ttl) { stats.hits++; return hit.body; }
-  const start = () => { if (!memoFlight.has(key)) memoFlight.set(key, Promise.resolve().then(fn).then(body => { memoStore.set(key, { at: Date.now(), body }); return body; }).finally(() => memoFlight.delete(key))); return memoFlight.get(key); };
+  const start = () => { if (!memoFlight.has(key)) memoFlight.set(key, Promise.resolve().then(fn).then(body => { memoStore.delete(key); memoStore.set(key, { at: Date.now(), body }); if (memoStore.size > MAX_ENTRIES) memoStore.delete(memoStore.keys().next().value); return body; }).finally(() => memoFlight.delete(key))); return memoFlight.get(key); };
   // A copy under a day old is served at once while a fresh one is fetched, so nobody waits on a slow source.
   if (hit && now - hit.at < 24 * 3600e3) { start().catch(() => { stats.errors++; }); stats.stale++; return hit.body; }
   start();
@@ -195,16 +210,32 @@ export async function memo(key, ttl, fn, now = Date.now()) {
   catch (e) { if (hit && now - hit.at < 24 * 3600e3) { stats.stale++; return hit.body; } stats.errors++; throw e; }
 }
 
-// Housekeeping posts (fundraisers, year-end lists of a site's own work) are not reading.
-const SKIP = /fundrais|top artwork|top \d+ reads|most viral|newsletter|subscribe|gift guide|\bsale\b/i;
+// Housekeeping posts (fundraisers, year-end lists of a site's own work) and paid placements are not reading.
+const SKIP = /fundrais|top artwork|top \d+ reads|most viral|newsletter|subscribe|gift guide|\bsale\b|giveaway|\bdeals?\b|sponsored|presented by|in partnership with|webinar/i;
+// Small thumbnails look blurry on a full-screen card, so Curio asks the page for its share image instead.
+export const smallImg = u => /rs:fill:\d{2,3}:\d{2,3}[:/]|[-_/](\d{2,3})x\d{2,3}[._-]|[-_]thumb\d*\.|\/thumbs?\/|[?&](w|width)=([1-5]\d\d)(&|$)/i.test(u || '');
+const MAX_AGE = 75 * 86400e3;
+// Quality rules for every feed item: a real hook (not a one-line teaser), a sharp picture, nothing stale or sponsored.
+export async function polish(items, { site = '', max = 8, meta = metaOf, now = Date.now() } = {}) {
+  items = items.filter(x => !SKIP.test(x.title) && !/sponsor|partner content|advertis/i.test(x.cats || '') && !/\/(blog|sponsored|partners?|deals)\//.test(x.url) && (!x.date || now - Date.parse(x.date) < MAX_AGE));
+  const own = x => { try { return !site || new URL(x.url).hostname.endsWith(site); } catch { return false; } };
+  const need = items.filter(x => own(x) && (!x.img || smallImg(x.img) || !x.dek || x.dek.length < 90)).slice(0, max);
+  await pool(need, 4, async x => {
+    const m = await meta(x.url);
+    if ((!x.img || smallImg(x.img)) && m.image && !smallImg(m.image)) x.img = m.image;
+    const d = sentences(wholeDek(m.description), 300);
+    if (d && d.length > (x.dek || '').length + 20 && !/^(the post|by )/i.test(d)) x.dek = d;
+  });
+  return items.map(x => ({ ...x, img: /rs:fill:\d{2,3}:\d{2,3}[:/]/.test(x.img || '') ? '' : x.img })).filter(x => x.dek && x.dek.length >= 50);
+}
 async function readsOf(f) {
   return memo('reads:' + f.k, 60 * 60e3, async () => {
-    const items = parseFeed(await fetchText(f.url, { accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml' }), 8);
+    const items = parseFeed(await fetchText(f.url, { accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml' }), 10);
     if (!items.length) throw new Error('empty feed');
-    // Fill a missing image or standfirst from the article page itself (same site only).
-    for (const x of items) { if (x.img && /lede-admin\.nautil\.us/.test(x.img)) x.img = x.img.replace(/\?w=\d+$/, '?w=1200'); if (x.img && /rs:fill:\d{2,3}:\d{2,3}[:/]/.test(x.img)) x.thumb = true; }
-    await pool(items.filter(x => (!x.img || x.thumb || !x.dek) && new URL(x.url).hostname.endsWith(f.site)).slice(0, 8), 4, async x => { const m = await metaOf(x.url); if ((!x.img || x.thumb) && m.image) x.img = m.image; delete x.thumb; if (!x.dek) x.dek = sentences(m.description, 300); });
-    return items.filter(x => x.dek && !SKIP.test(x.title) && !/\/blog\//.test(x.url)).map(x => ({ ...x, pub: f.name, k: f.k, topic: f.topic, video: /\/videos?\//.test(x.url) }));
+    for (const x of items) if (x.img && /lede-admin\.nautil\.us/.test(x.img)) x.img = x.img.replace(/\?w=\d+$/, '?w=1200');
+    const good = (await polish(items, { site: f.site })).slice(0, 8);
+    if (!good.length) throw new Error('nothing worth reading');
+    return good.map(({ cats, source, ...x }) => ({ ...x, pub: f.name, k: f.k, topic: f.topic, video: /\/videos?\//.test(x.url) }));
   });
 }
 export const reads = () => memo('reads', 10 * 60e3, async () => {
@@ -214,13 +245,25 @@ export const reads = () => memo('reads', 10 * 60e3, async () => {
   return JSON.stringify({ at: new Date().toISOString(), sources: READS.map((f, i) => ({ k: f.k, name: f.name, ok: res[i].status === 'fulfilled' })), items });
 });
 
+// Two stories on the same event ("GitHub Sponsors took…", "GitHub Sponsors is still…") count once: the higher-voted one stays.
+const STOP = new Set('the a an of to in on for and or is are was were be by with at from as it its this that how why what when your you our we i my new into after over about not no can will has have just'.split(' '));
+const words = t => String(t).toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w));
+export function dedupe(list, titleOf = x => x.title) {
+  const seen = [], out = [];
+  for (const x of list) {
+    const w = words(titleOf(x)), pairs = new Set(w.slice(1).map((v, i) => w[i] + ' ' + v));
+    if (seen.some(s => [...pairs].some(p => s.pairs.has(p)) || (w.length && w.filter(v => s.w.has(v)).length / Math.min(w.length, s.w.size) >= 0.6))) continue;
+    seen.push({ w: new Set(w), pairs }); out.push(x);
+  }
+  return out;
+}
 export const hnBest = () => memo('hn', 30 * 60e3, async () => {
   const since = Math.floor(Date.now() / 1000) - 6 * 86400;
   const j = JSON.parse(await fetchText(`https://hn.algolia.com/api/v1/search?tags=story&numericFilters=points%3E200,created_at_i%3E${since}&hitsPerPage=60`, { accept: 'application/json' }));
-  const picks = (j.hits || []).filter(h => h && h.title && h.url && !/^(Ask|Tell|Launch) HN|^Poll:/i.test(h.title)).filter(h => { try { const u = new URL(h.url); const hn0 = u.hostname.replace(/^www\./, ''); return u.protocol === 'https:' && !NEWSY.test(hn0) && !LAUNCHY.test(hn0) && !/\.pdf$/i.test(u.pathname); } catch { return false; } })
-    .sort((a, b) => (b.points || 0) - (a.points || 0)).slice(0, 26);
+  const picks = dedupe((j.hits || []).filter(h => h && h.title && h.url && !/^(Ask|Tell|Show|Launch) HN|^Poll:/i.test(h.title)).filter(h => { try { const u = new URL(h.url); const hn0 = u.hostname.replace(/^www\./, ''); return u.protocol === 'https:' && !NEWSY.test(hn0) && !LAUNCHY.test(hn0) && !/\.pdf$/i.test(u.pathname) && u.pathname.replace(/\/+$/, '') !== '' && !/\/(news|press|pricing|docs?|download|careers|jobs)(\/|$)/i.test(u.pathname); } catch { return false; } })
+    .sort((a, b) => (b.points || 0) - (a.points || 0)), h => h.title).slice(0, 26);
   const metas = await pool(picks, 10, h => metaOf(h.url));
-  const items = picks.map((h, i) => { const m = metas[i] || {}; const dek = sentences(m.description, 280); return dek.length < 50 ? null : { id: 'hn' + h.objectID, title: text(h.title), dek, img: m.image || '', url: h.url, site: m.site || new URL(h.url).hostname.replace(/^www\./, ''), points: h.points || 0, comments: h.num_comments || 0, disc: `https://news.ycombinator.com/item?id=${h.objectID}`, date: h.created_at || '' }; }).filter(Boolean).slice(0, 18);
+  const items = picks.map((h, i) => { const m = metas[i] || {}; const dek = sentences(wholeDek(m.description), 280); return dek.length < 50 ? null : { id: 'hn' + h.objectID, title: text(h.title), dek, img: m.image || '', url: h.url, site: m.site || new URL(h.url).hostname.replace(/^www\./, ''), points: h.points || 0, comments: h.num_comments || 0, disc: `https://news.ycombinator.com/item?id=${h.objectID}`, date: h.created_at || '' }; }).filter(Boolean).slice(0, 18);
   if (!items.length) throw new Error('no hn picks');
   return JSON.stringify({ at: new Date().toISOString(), items });
 });
@@ -230,16 +273,78 @@ export const dyk = () => memo('dyk', 3 * 3600e3, async () => {
   // Today's set from the Main Page template, plus the sets of the last few days from its history.
   const W = 'https://en.wikipedia.org/w/api.php?format=json&formatversion=2&';
   const revs = JSON.parse(await fetchText(W + 'action=query&prop=revisions&titles=Template:Did_you_know&rvlimit=60&rvprop=ids%7Ctimestamp', { accept: 'application/json' })).query.pages[0].revisions || [];
-  const pick = []; for (const r of revs) { const t = Date.parse(r.timestamp); if (!pick.length || Date.parse(pick[pick.length - 1].timestamp) - t > 10 * 3600e3) pick.push(r); if (pick.length >= 6) break; }
+  const pick = []; for (const r of revs) { const t = Date.parse(r.timestamp); if (!pick.length || Date.parse(pick[pick.length - 1].timestamp) - t > 10 * 3600e3) pick.push(r); if (pick.length >= 8) break; }
   const pages = await Promise.allSettled(pick.map(r => fetchText(W + 'action=parse&prop=text&oldid=' + r.revid, { accept: 'application/json' }).then(t => JSON.parse(t).parse.text)));
   const html = pages.map(r => r.status === 'fulfilled' ? r.value : '').join('\n');
-  const hooks = parseDyk(html, 36);
+  const hooks = parseDyk(html, 48);
   if (!hooks.length) throw new Error('no hooks');
   const sums = await pool(hooks, 12, h => fetchText(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(h.title.replace(/ /g, '_'))}`, { accept: 'application/json', ms: 4000 }).then(JSON.parse));
   const items = hooks.map((h, i) => { const p = sums[i]; if (!p || !p.extract || p.type === 'disambiguation') return null; return { id: 'dyk' + Buffer.from(h.title).toString('base64url').slice(0, 24), hook: h.hook, title: text(p.titles && p.titles.normalized || p.title || h.title), desc: text(p.description || ''), extract: text(p.extract), img: httpsOnly(wimgOf(p)), url: httpsOnly(p.content_urls && p.content_urls.mobile && p.content_urls.mobile.page) || `https://en.wikipedia.org/wiki/${encodeURIComponent(h.title.replace(/ /g, '_'))}` }; }).filter(Boolean);
-  return JSON.stringify({ at: new Date().toISOString(), items });
+  // Lead with hooks that have a picture, and leave out quick bios of living entertainers, athletes and candidates: they read as trivia, not curiosities.
+  const ranked = items.filter(x => !(BIO.test(x.desc) && /\b(born \d{4}|\(born)/i.test(x.desc + ' ' + x.extract.slice(0, 200)))).sort((a, b) => (b.img ? 1 : 0) - (a.img ? 1 : 0));
+  return JSON.stringify({ at: new Date().toISOString(), items: ranked.length >= 8 ? ranked : items });
 });
+const BIO = /\b(politician|youtuber|vtuber|influencer|podcaster|actor|actress|singer|rapper|footballer|cricketer|athlete|basketball|baseball|wrestler|model|television presenter|businessman|businesswoman|beauty pageant)\b/i;
 const ROUTES = { '/api/reads': reads, '/api/hn': hnBest, '/api/dyk': dyk };
+
+// ---------- Your own sources: any public RSS or Atom feed, or a Google News topic ----------
+// /api/feed?u=<feed or site address> reads one feed the person added in the app and returns
+// only what a feed reader shows: title, the feed's own summary, a picture and a link back.
+// It is not a proxy: it fetches public https addresses only (each hop of a redirect is checked
+// against private and internal networks), passes on nothing but the parsed items, and shares
+// each answer for 15 minutes.
+const privateIp = ip => {
+  if (isIP(ip) === 6) { const v = ip.toLowerCase(); if (v.startsWith('::ffff:')) return privateIp(v.slice(7)); return v === '::1' || v === '::' || /^(fc|fd|fe8|fe9|fea|feb)/.test(v); }
+  const [a, b] = ip.split('.').map(Number);
+  return a === 0 || a === 10 || a === 127 || (a === 100 && b >= 64 && b < 128) || (a === 169 && b === 254) || (a === 172 && b >= 16 && b < 32) || (a === 192 && b === 168) || (a === 198 && (b === 18 || b === 19)) || a >= 224;
+};
+export const net = { lookup }; // swapped in tests
+export async function publicUrl(raw, resolve = (h, o) => net.lookup(h, o)) {
+  let u; try { u = new URL(String(raw || '').trim()); } catch { return null; }
+  if (u.protocol === 'http:') u.protocol = 'https:';
+  if (u.protocol !== 'https:' || u.username || u.password || (u.port && u.port !== '443') || PRIVATE.test(u.hostname) || !u.hostname.includes('.')) return null;
+  try { const addrs = await resolve(u.hostname, { all: true }); if (!addrs.length || addrs.some(a => privateIp(a.address))) return null; } catch { return null; }
+  return u;
+}
+async function fetchPublic(raw, { max = 2 * 1024 * 1024, ms = TIMEOUT_MS, accept = '*/*' } = {}) {
+  let u = await publicUrl(raw);
+  for (let hop = 0; u && hop < 4; hop++) {
+    const ac = new AbortController(), timer = setTimeout(() => ac.abort(), ms);
+    try {
+      const r = await fetch(u, { signal: ac.signal, headers: { 'user-agent': UA, accept }, redirect: 'manual' });
+      if (r.status >= 300 && r.status < 400 && r.headers.get('location')) { u = await publicUrl(new URL(r.headers.get('location'), u)); continue; }
+      if (!r.ok) throw Object.assign(new Error('upstream ' + r.status), { status: r.status });
+      const reader = r.body.getReader(), chunks = []; let n = 0;
+      for (;;) { const { done, value } = await reader.read(); if (done) break; chunks.push(value); n += value.length; if (n >= max) { ac.abort(); break; } }
+      return { url: u.toString(), body: new TextDecoder().decode(Buffer.concat(chunks.map(c => Buffer.from(c)))) };
+    } finally { clearTimeout(timer); }
+  }
+  throw Object.assign(new Error('blocked url'), { status: 400 });
+}
+const isFeed = x => /<(rss|feed|rdf:RDF)[\s>]/i.test(x.slice(0, 5000));
+// A site's own page usually names its feed in <link rel="alternate" type="application/rss+xml">.
+export const feedLink = (html, base) => { for (const t of html.slice(0, 200000).match(/<link\s[^>]*>/gi) || []) { if (/rel=["']?alternate/i.test(t) && /type=["']?application\/(rss|atom)\+xml/i.test(t)) { const h = (t.match(/href=["']([^"']+)["']/i) || [])[1]; if (h) try { return new URL(ents(h), base).toString(); } catch {} } } return ''; };
+const feedTitle = xml => text(tag(xml.replace(/<(item|entry)[\s>][\s\S]*$/i, ''), 'title'));
+// Google News items are "Headline - Publisher" with a link list as the summary; Curio keeps the headline and names the publisher.
+export function googleNews(items) {
+  return items.map(x => { const src = x.source || (x.title.match(/\s-\s([^-]{2,60})$/) || [])[1] || ''; return { ...x, title: src ? x.title.replace(new RegExp('\\s-\\s' + src.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$'), '') : x.title, dek: '', site: src, opening: [] }; });
+}
+export const userFeed = raw => memo('feed:' + raw, 15 * 60e3, async () => {
+  let { url, body } = await fetchPublic(raw, { accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml, text/html;q=0.8' });
+  if (!isFeed(body)) { const alt = feedLink(body, url); if (!alt) throw Object.assign(new Error('not a feed'), { status: 422 }); ({ url, body } = await fetchPublic(alt, { accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml' })); if (!isFeed(body)) throw Object.assign(new Error('not a feed'), { status: 422 }); }
+  const host = new URL(url).hostname.replace(/^www\./, '');
+  let items = parseFeed(body, 20);
+  const gnews = host === 'news.google.com';
+  if (gnews) items = dedupe(googleNews(items)).slice(0, 15);
+  else {
+    items = items.filter(x => !SKIP.test(x.title) && !/sponsor|advertis/i.test(x.cats || '')).slice(0, 12);
+    // Fill in a missing picture or summary from the article's own share tags, as a link preview would.
+    await pool(items.filter(x => !x.img || smallImg(x.img) || !x.dek).slice(0, 8), 4, async x => { const m = pageMeta((await fetchPublic(x.url, { max: 400 * 1024, ms: 4000, accept: 'text/html' })).body); if ((!x.img || smallImg(x.img)) && m.image) x.img = m.image; if (!x.dek && m.description) x.dek = sentences(wholeDek(m.description), 300); if (!x.site && m.site) x.site = m.site; });
+  }
+  let title = feedTitle(body) || host;
+  if (gnews) { const q = new URL(url).searchParams.get('q'); title = q ? 'Google News: ' + q : title.replace(/\s*-\s*Google News$/i, '') === title ? title : 'Google News: ' + title.replace(/\s*-\s*Google News$/i, ''); }
+  return JSON.stringify({ at: new Date().toISOString(), url, title: clipText(title, 60), site: host, items: items.map(({ cats, source, ...x }) => ({ ...x, site: x.site || host })) });
+});
 
 function send(res, status, body, headers = {}) {
   res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'x-content-type-options': 'nosniff', ...headers });
@@ -270,6 +375,16 @@ export async function handle(req, res) {
       return send(res, 200, await ROUTES[url.pathname](), { 'cache-control': 'public, max-age=600' });
     } catch (e) {
       return send(res, 502, JSON.stringify({ error: 'source unavailable' }), { 'cache-control': 'no-store' });
+    }
+  }
+  if (url.pathname === '/api/feed') {
+    const raw = url.searchParams.get('u') || '';
+    if (raw.length > 2000 || !(await publicUrl(raw))) return send(res, 400, '{"error":"Use a public https address"}');
+    try {
+      return send(res, 200, await userFeed(raw), { 'cache-control': 'public, max-age=600' });
+    } catch (e) {
+      const st = e.status === 422 ? 422 : 502;
+      return send(res, st, JSON.stringify({ error: st === 422 ? 'No feed found at that address' : 'Could not reach that source' }), { 'cache-control': 'no-store' });
     }
   }
   if (url.pathname === '/api/p') {
