@@ -251,6 +251,81 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .newp.busy svg,.newp.plain svg{display:none}.newp.busy::before{content:"";width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .9s linear infinite}.newp.plain,.newp.busy{cursor:default}
 @media (pointer:coarse){.rf{display:none}}
 [hidden]{display:none!important}
+/* round 6 (16 Dec 2026): a full-screen reader in the spirit of Instapaper, Readwise Reader and Safari Reader. A slim top bar (back, source, time left, save, original, Aa), a progress line, a measured column of about 65 to 75 characters, size, font and theme kept on this device, and your place remembered in long pieces */
+.sheet{--rh:calc(52px + env(safe-area-inset-top,0px));position:fixed;inset:0;z-index:40;display:block;background:var(--surface);color:var(--ink)}
+.sheet[data-th=paper]{color-scheme:light}
+.sheet[data-th=night]{color-scheme:dark;--surface:oklch(0.17 0.005 260);--bg:oklch(0.17 0.005 260)}
+.sheet[data-th=sepia]{color-scheme:light;--surface:oklch(0.955 0.024 82);--bg:oklch(0.955 0.024 82);--ink:oklch(0.29 0.03 60);--ink2:oklch(0.42 0.03 60);--ink3:oklch(0.53 0.03 62);--line:oklch(0.88 0.03 78);--tint:oklch(0.92 0.03 80)}
+.sheet .in{position:relative;width:100%;height:100%;max-width:none;max-height:none;padding:0;overflow:hidden;background:var(--surface);animation:rin 280ms var(--ease)}
+@keyframes rin{from{opacity:0;transform:translateY(18px)}}
+.sheet.out .in{animation:rout 170ms cubic-bezier(.4,0,1,1) forwards}
+@keyframes rout{to{opacity:0;transform:translateY(18px)}}
+.rbar{position:absolute;top:0;left:0;right:0;z-index:3;height:var(--rh);padding:env(safe-area-inset-top,0px) max(6px,env(safe-area-inset-right,0px)) 0 max(6px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:2px;background:color-mix(in oklch,var(--surface) 90%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line);transition:transform 240ms var(--ease)}
+.in.bh .rbar{transform:translateY(-100%)}
+.rbk,.rbtn{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:var(--ink2);flex:none;text-decoration:none}
+.rbk:hover,.rbtn:hover,.rbtn[aria-expanded=true]{background:var(--tint);color:var(--ink)}
+.rbtn[aria-pressed=true]{color:var(--acc)}.rbtn[aria-pressed=true] path{fill:currentColor}
+.rbtn[hidden]{display:none}
+.raa span{font-family:var(--serif);font-size:19px;font-weight:600;line-height:1}.raa small{font-size:13px}
+.rmeta{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.25;padding:0 4px}
+.rmeta b{font-size:14px;font-weight:600;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rmeta span{font-size:12px;color:var(--ink3);font-variant-numeric:tabular-nums;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rmeta span:empty{display:none}
+.rprog{position:absolute;left:0;right:0;top:var(--rh);height:2px;z-index:4;pointer-events:none;transition:top 240ms var(--ease)}
+.in.bh .rprog{top:0}
+.rprog i{display:block;height:100%;width:100%;background:var(--acc);transform:scaleX(0);transform-origin:left}
+.rset{position:absolute;z-index:5;top:calc(var(--rh) + 8px);right:max(10px,env(safe-area-inset-right,0px));width:min(320px,calc(100% - 20px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 12px 32px rgb(0 0 0/.16);display:grid;gap:12px;animation:pop 180ms var(--ease)}
+.rset[hidden]{display:none}
+@keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.98)}}
+.rrow{display:grid;gap:6px}.rlab{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.rseg{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.rseg button{flex:1;min-height:42px;font-size:15px;color:var(--ink2)}.rseg button:hover{background:var(--tint)}
+.rseg button+button,.rseg output+button{border-left:1px solid var(--line)}
+.rseg button[aria-pressed=true]{background:var(--tint);color:var(--ink);font-weight:600}
+.rseg button.big{font-size:21px}.rseg button:first-child[data-rs=fs]{font-size:14px}
+.rseg output{flex:1;text-align:center;font-size:14px;color:var(--ink3);font-variant-numeric:tabular-nums;border-left:1px solid var(--line);min-height:42px;display:grid;place-items:center}
+.fserif{font-family:var(--serif)}
+.rthm{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.rthm button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12.5px;color:var(--ink2);padding:6px 0;border-radius:10px}
+.rthm button:hover{background:var(--tint)}
+.rthm i{width:30px;height:30px;border-radius:50%;border:1px solid oklch(0.8 0.01 260/.6)}
+.rthm button[aria-pressed=true]{color:var(--ink);font-weight:600}.rthm button[aria-pressed=true] i{outline:2px solid var(--acc);outline-offset:2px}
+.sw-auto{background:linear-gradient(135deg,#fafafa 50%,#24262b 50%)}.sw-paper{background:#fcfcfb}.sw-sepia{background:oklch(0.955 0.024 82)}.sw-night{background:#1f2125}
+#sbody{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;padding:var(--rh) 0 calc(40px + env(safe-area-inset-bottom,0px));outline:0}
+.sheet .card.rd{font-size:var(--rfs,19px);width:100%;max-width:calc(34em + 48px);margin:0 auto;padding:20px 24px 24px;background:none;border:0;border-radius:0;overflow:visible}
+.sheet .lart{margin:0 0 22px;border-radius:14px;overflow:hidden;height:clamp(200px,40vh,400px)}
+.sheet .card.rd h2{font-size:1.78em;line-height:1.12;margin:0}
+.sheet .card.rd .kick2{font-size:12px}
+.sheet .card.rd .hook{font-size:1.1em;line-height:1.45;max-width:none}
+.sheet .card.rd :is(p.t,.al){font-size:1em;line-height:1.66;max-width:none;margin:0 0 1.05em;hyphens:auto;-webkit-hyphens:auto}
+.sheet .card.rd h3.ah{font-family:var(--serif);font-size:1.22em;line-height:1.3;margin:1.6em 0 .55em;max-width:none}
+.sheet .card.rd .aimg{margin:1.4em 0 .4em;border-radius:12px}
+.sheet .card.rd p.cap{font-size:.72em;line-height:1.45;margin:0 0 1.4em}
+.sheet[data-ff=sans] .card.rd :is(p.t,.al,.hook,h2,h3.ah){font-family:Geist,system-ui,-apple-system,sans-serif;letter-spacing:-0.005em}
+.sheet[data-ff=sans] .card.rd :is(p.t,.al){line-height:1.6}
+.sheet .card.rd .full{margin-top:4px}
+.sheet .card.rd .lab2{font-size:12px}
+.sheet .card.rd .credit{font-size:13px}
+.sheet .card.rd .acts,.sheet .card.rd .next{max-width:none}
+.exc p.t:last-child{-webkit-mask-image:linear-gradient(to bottom,#000 35%,transparent);mask-image:linear-gradient(to bottom,#000 35%,transparent)}
+.cont{margin-top:4px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--tint);text-align:center}
+.cont p{font-size:14.5px;color:var(--ink2);margin:0 0 12px;line-height:1.45}
+.cont p b{color:var(--ink);font-weight:600}
+.cont .orig{margin-top:0}
+.sheet.wv #sbody{overflow:hidden;padding-bottom:0;display:flex;justify-content:center;background:var(--tint)}
+.sheet.wv .web{position:relative;flex:1;max-width:1280px;min-height:0;border:0;border-radius:0;background:#fff}
+.sheet.wv .wfr{position:absolute;inset:0}
+.wprog{position:absolute;top:0;left:0;right:0;height:2px;z-index:2;overflow:hidden}
+.wprog i{position:absolute;top:0;bottom:0;width:35%;background:var(--acc);animation:wslide 1.1s var(--ease) infinite}
+@keyframes wslide{from{left:-35%}to{left:100%}}
+.web.ok .wprog{display:none}
+.wld{position:absolute;inset:0;z-index:1;display:block;padding:40px 24px;background:var(--surface);color:var(--ink2);text-align:left;transition:opacity 220ms var(--ease)}
+.web.ok .wld{opacity:0;pointer-events:none}
+.wsk{max-width:640px;margin:0 auto}
+.wsk .bone{background:var(--tint)}.wsk .bone::after{background:linear-gradient(90deg,transparent,color-mix(in oklch,var(--surface) 70%,transparent),transparent)}
+.wsk .k{height:12px;width:30%;margin-bottom:16px}.wsk .h{height:30px;width:92%;margin-bottom:10px}.wsk .h2{height:30px;width:60%;margin-bottom:28px}.wsk .l{height:14px;margin-bottom:12px}.wsk .l.s{width:72%;margin-bottom:24px}
+.wnote{max-width:640px;margin:24px auto 0;font-size:14.5px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+@media (min-width:760px){.sheet .card.rd{padding-top:36px}.rbar{padding-inline:max(14px,env(safe-area-inset-left,0px))}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -288,7 +363,11 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 <div class="list" id="slist"></div>
 </main>
 
-<div class="sheet" id="sheet" hidden><div class="in"><button class="x" id="cls" aria-label="Close"><svg viewBox="0 0 20 20" width="16" height="16"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8"/></svg></button><div id="sbody"></div></div></div>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-label="Reader"><div class="in">
+<header class="rbar" id="rbar"><button class="rbk" id="cls" aria-label="Back"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12.5 4.5L7 10l5.5 5.5"/></svg></button><div class="rmeta"><b id="rsrc"></b><span id="rleft"></span></div><button class="rbtn" id="rsv" data-act="rsave" aria-pressed="false" aria-label="Save"><svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button><a class="rbtn" id="rext" target="_blank" rel="noopener noreferrer" aria-label="Open the original in your browser"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M11 3h6v6M17 3l-8 8M15 12v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h4"/></svg></a><button class="rbtn raa" id="raa" aria-label="Text size and theme" aria-expanded="false" aria-controls="rset"><span aria-hidden="true">A<small>A</small></span></button></header>
+<div class="rprog" aria-hidden="true"><i id="rpi"></i></div>
+<div class="rset" id="rset" hidden role="group" aria-label="Reading settings"><div class="rrow"><span class="rlab">Size</span><div class="rseg"><button data-rs="fs" data-v="-1" aria-label="Smaller text">A</button><output id="rfsv">19</output><button data-rs="fs" data-v="1" aria-label="Larger text" class="big">A</button></div></div><div class="rrow"><span class="rlab">Font</span><div class="rseg"><button data-rs="ff" data-v="serif" class="fserif">Serif</button><button data-rs="ff" data-v="sans" class="fsans">Sans</button></div></div><div class="rrow"><span class="rlab">Theme</span><div class="rthm"><button data-rs="th" data-v="auto" aria-label="Match the app"><i class="sw-auto"></i>Auto</button><button data-rs="th" data-v="paper" aria-label="Paper"><i class="sw-paper"></i>Paper</button><button data-rs="th" data-v="sepia" aria-label="Sepia"><i class="sw-sepia"></i>Sepia</button><button data-rs="th" data-v="night" aria-label="Night"><i class="sw-night"></i>Night</button></div></div></div>
+<div id="sbody" tabindex="-1"></div></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <nav class="tabs"><div class="wrap">
@@ -576,11 +655,12 @@ const card=c=>{const a=st.ans[c.id],sv=st.saved.includes(c.id),done=a!=null;
 const opts=(c.o||[]).map((o,i)=>{const cls=done?(i===c.a?' ok':(i===a?' no':'')):'';const tag=done?(i===c.a?'<i>Correct</i>':(i===a?'<i>Your pick</i>':'')):'';return `<button class="opt${cls}" data-act="ans" data-i="${i}"><span>${esc(o)}</span>${tag}</button>`}).join('');
 const pub=c.s||host(c.url)||'the source';
 const ftx=hasFT(c),site=host(c.url)||pub;
-const orig=!https(c.url)?'':ftx?`<a class="src" data-web href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">Open the original on ${esc(site)}</a>`:`<a class="orig" data-web href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${c.ideas?'Read the whole book free on Project Gutenberg':c.ws?'Read it on Wikisource':c.pw?'Read it at '+esc(pub)+'. It may ask you to subscribe.':c.t==='Timeless'?'Read the full text free':ARTICLE.has(c.src)?(c.vid?'Watch it on ':'Continue on ')+esc(site):c.src==='dyk'?'Read the full article on Wikipedia':isLive(c)?'Read it at '+esc(pub):'Read the source at '+esc(site)}</a>`;
+const orig=!https(c.url)?'':ftx?`<a class="src" data-web href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">Open the original on ${esc(site)}</a>`:`<a class="orig" data-web href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${c.ideas?'Read the whole book free on Project Gutenberg':c.ws?'Read it on Wikisource':c.pw?'Read it at '+esc(pub)+'. It may ask you to subscribe.':c.t==='Timeless'?'Read the full text free':ARTICLE.has(c.src)?(c.vid?'Watch it on ':'Continue reading on ')+esc(site):c.src==='dyk'?'Read the full article on Wikipedia':isLive(c)?'Read it at '+esc(pub):'Read the source at '+esc(site)}</a>`;
+const exc=ARTICLE.has(c.src)&&!ftx&&https(c.url)&&!c.ideas&&!c.ws,cont=exc?`<div class="cont"><p>${c.rt?`<b>${c.rt} min read.</b> `:''}${esc(pub)} shares only the opening in its feed. The rest is on its site${frameOk(c.url)?', and it opens right here':''}.</p>${orig}</div>`:orig;
 const disc=https(c.disc)&&c.disc!==c.url?`<a class="src" data-web href="${esc(c.disc)}" target="_blank" rel="noopener noreferrer">Read the discussion on Hacker News</a>`:'';
 const meta=[kick(c),c.src==='reads'&&c.by?'by '+c.by:'',c.d?when(c.d):'',c.src==='reads'&&c.rt?c.rt+' min read':'',c.src==='hn'?`${c.pts} points, ${c.cm} comments`:'',isLive(c)?'':mins(c)+' min'].filter(Boolean).join(' · ');
-const body=(ftx?`<p class="lab2">The full article, about ${Math.max(1,Math.round(c.ft/230))} min</p><div class="full" data-art="${esc(c.id)}">${ART[c.id]?artHTML(ART[c.id],c):'<p class="t ld">Loading the article…</p>'}</div><p class="credit">Full text from ${esc(pub)}'s own feed, as feed readers show it.</p>`:(c.b||[]).map(p=>`<p class="t">${esc(p)}</p>`).join(''))+(c.ws?`<p class="lab2">The full essay, about ${mins(c)} min</p><div class="full" data-ws="${esc(c.ws)}">${ESS[c.ws]?essHTML(ESS[c.ws]):'<p class="t ld">Loading the essay…</p>'}</div><p class="credit">Public domain text from Wikisource.</p>`:'')+(c.ideas?`<p class="lab2">${c.ideas.length} key ideas</p><div class="deck" tabindex="0" aria-label="Key ideas. Swipe sideways or use the buttons.">${c.ideas.map((x,i)=>`<div class="idea"><span class="n">${i+1} of ${c.ideas.length}</span><h3>${esc(x[0])}</h3><p>${esc(x[1])}</p></div>`).join('')}</div><div class="dnav"><button class="btn" data-act="idea" data-d="-1" disabled>Back</button><span class="dots" aria-hidden="true">${c.ideas.map((x,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</span><button class="btn" data-act="idea" data-d="1">Next idea</button></div><p class="credit cr2">The ideas are written in Curio's own words. ${esc(c.ti)} (${esc(c.yr)}) is in the public domain.</p>`:c.t==='Timeless'?`<p class="credit cr2">Picked by Curio. The note above is in our own words.</p>`:'');
-return `<article class="card rd" data-id="${esc(c.id)}"><div class="lart">${media(c)}</div><p class="kick2">${esc(meta)}</p><h2>${esc(c.ti)}</h2>${c.h&&!(ftx&&ART[c.id]&&hookDup(c,ART[c.id]))?`<p class="hook">${esc(c.h)}</p>`:''}${c.credit?`<p class="credit">${esc(c.credit)}</p>`:''}${c.about?`<p class="lab2">About ${esc(c.about)}${c.ad?', '+esc(c.ad):''}</p>`:''}${body?(c.src==='reads'&&!ftx?'<p class="lab2">How it begins</p>':'')+body:''}${c.u?`<div class="take"><span class="lab">Takeaway</span><p>${esc(c.u)}</p></div>`:''}${orig}${disc}${c.q?`<div class="quiz"><p class="qq">${esc(c.q)}</p><div class="opts">${opts}</div></div>`:''}<div class="acts"><button class="btn${sv?' on':''}" data-act="save" aria-pressed="${sv}">${ic.save}${sv?'Saved':'Save'}</button>${'speechSynthesis' in window?`<button class="btn" data-act="listen">${ic.listen}<span>Listen</span></button>`:''}<button class="btn" data-act="share">${ic.share}<span>Share</span></button></div><button class="next" data-act="next">Next story<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8l5 5 5-5"/></svg></button></article>`};
+const body=(ftx?`<p class="lab2">The full article, about ${Math.max(1,Math.round(c.ft/230))} min</p><div class="full" data-art="${esc(c.id)}">${ART[c.id]?artHTML(ART[c.id],c):'<p class="t ld">Loading the article…</p>'}</div><p class="credit">Full text from ${esc(pub)}'s own feed, as feed readers show it.</p>`:(c.b||[]).length?`<div class="exc">${c.b.map(p=>`<p class="t">${esc(p)}</p>`).join('')}</div>`:'')+(c.ws?`<p class="lab2">The full essay, about ${mins(c)} min</p><div class="full" data-ws="${esc(c.ws)}">${ESS[c.ws]?essHTML(ESS[c.ws]):'<p class="t ld">Loading the essay…</p>'}</div><p class="credit">Public domain text from Wikisource.</p>`:'')+(c.ideas?`<p class="lab2">${c.ideas.length} key ideas</p><div class="deck" tabindex="0" aria-label="Key ideas. Swipe sideways or use the buttons.">${c.ideas.map((x,i)=>`<div class="idea"><span class="n">${i+1} of ${c.ideas.length}</span><h3>${esc(x[0])}</h3><p>${esc(x[1])}</p></div>`).join('')}</div><div class="dnav"><button class="btn" data-act="idea" data-d="-1" disabled>Back</button><span class="dots" aria-hidden="true">${c.ideas.map((x,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</span><button class="btn" data-act="idea" data-d="1">Next idea</button></div><p class="credit cr2">The ideas are written in Curio's own words. ${esc(c.ti)} (${esc(c.yr)}) is in the public domain.</p>`:c.t==='Timeless'?`<p class="credit cr2">Picked by Curio. The note above is in our own words.</p>`:'');
+return `<article class="card rd" data-id="${esc(c.id)}"><div class="lart">${media(c)}</div><p class="kick2">${esc(meta)}</p><h2>${esc(c.ti)}</h2>${c.h&&!(ftx&&ART[c.id]&&hookDup(c,ART[c.id]))?`<p class="hook">${esc(c.h)}</p>`:''}${c.credit?`<p class="credit">${esc(c.credit)}</p>`:''}${c.about?`<p class="lab2">About ${esc(c.about)}${c.ad?', '+esc(c.ad):''}</p>`:''}${body?(c.src==='reads'&&!ftx?'<p class="lab2">How it begins</p>':'')+body:''}${c.u?`<div class="take"><span class="lab">Takeaway</span><p>${esc(c.u)}</p></div>`:''}${cont}${disc}${c.q?`<div class="quiz"><p class="qq">${esc(c.q)}</p><div class="opts">${opts}</div></div>`:''}<div class="acts"><button class="btn${sv?' on':''}" data-act="save" aria-pressed="${sv}">${ic.save}${sv?'Saved':'Save'}</button>${'speechSynthesis' in window?`<button class="btn" data-act="listen">${ic.listen}<span>Listen</span></button>`:''}<button class="btn" data-act="share">${ic.share}<span>Share</span></button></div><button class="next" data-act="next">Next story<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8l5 5 5-5"/></svg></button></article>`};
 const kick=c=>c.kick||(c.src==='apod'?'NASA · Astronomy picture of the day':c.src==='featured'?'Wikipedia · Featured today':c.src==='otd'?'On this day':(isLive(c)?(c.s||''):c.t+' · A Curio original'));
 const cta=c=>c.ideas?c.ideas.length+' key ideas':c.ws?mins(c)+' min read':c.t==='Timeless'?'Classic essay':c.src==='reads'?(c.vid?'Short film':c.rt?c.rt+' min read':'Long read'):c.src==='hn'?c.pts+' points':mins(c)+' min';
 const slide=(c,hint)=>{const a=st.ans[c.id],sv=st.saved.includes(c.id),done=a!=null,isNew=isLive(c)&&!st.seen[c.id];
@@ -695,11 +775,32 @@ const hookDup=(c,j)=>{const p=(j.blocks||[]).find(x=>x.p),n=t=>String(t||'').rep
 const loadArticle=async c=>{const box=()=>document.querySelector(`#sbody .full[data-art="${CSS.escape(c.id)}"]`);if(ART[c.id])return;try{const j=await rawJSON('/api/article?f='+encodeURIComponent(feedOf(c))+'&u='+encodeURIComponent(c.url),20000);if(!Array.isArray(j.blocks)||!j.blocks.length)throw new Error('empty');ART[c.id]=j;const b=box();if(b){b.innerHTML=artHTML(j,c);if(hookDup(c,j))b.closest('.card')?.querySelector('.hook')?.remove()}}catch(e){const b=box();if(b)b.innerHTML=(c.b||[]).map(p=>`<p class="t">${esc(p)}</p>`).join('')+`<p class="t ld">The rest didn't load just now. Open the original below.</p>`}};
 const frameAsk=async urls=>{const L=[...new Set(urls.filter(u=>https(u)&&frameOk(u)===undefined).map(u=>'https://'+host(u)+'/'))];for(let i=0;i<L.length;i+=20){try{const j=await rawJSON('/api/frame?'+L.slice(i,i+20).map(u=>'u='+encodeURIComponent(u)).join('&'),20000);Object.entries(j.hosts||{}).forEach(([h,ok])=>{FR[h.replace(/^www\./,'')]=[!!ok,Date.now()]})}catch(e){}}cache.fr=FR;saveCache()};
 const prefetchFrames=()=>frameAsk([...live,...C].flatMap(c=>[c.url,c.disc]).filter(Boolean));
-const openWeb=(c,url)=>{const u=https(url||c.url);if(!u)return;const sv=st.saved.includes(c.id),h=host(u);sheet.querySelector('.in').classList.add('wv');$('sbody').innerHTML=`<div class="web" data-id="${esc(c.id)}"><div class="wbar"><div class="wt"><b>${esc(c.ti)}</b><span>${esc(h)}</span></div><button class="btn${sv?' on':''}" data-act="wsave" aria-pressed="${sv}" aria-label="${sv?'Saved':'Save'}">${ic.save}</button><a class="btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer" aria-label="Open in your browser"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M11 3h6v6M17 3l-8 8M15 12v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h4"/></svg></a></div><div class="wfr"><div class="wld"><span>Opening ${esc(h)}…</span></div><iframe title="${esc(c.ti)}" src="${esc(u)}" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms allow-presentation" allow="fullscreen; picture-in-picture"></iframe></div></div>`;const fr=$('sbody').querySelector('iframe'),ld=$('sbody').querySelector('.wld');fr.addEventListener('load',()=>{ld.hidden=true},{once:true});setTimeout(()=>{if(!ld.hidden&&ld.isConnected)ld.innerHTML=`<span>${esc(h)} is taking a while.</span><a class="btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Open it in your browser</a>`},9000)};
-const openSheet=id=>{const c=byId(id);if(!c)return;sheet.querySelector('.in').classList.remove('wv');const web=ARTICLE.has(c.src)&&!hasFT(c)&&https(c.url);if(web&&frameOk(c.url)){openWeb(c)}else{$('sbody').innerHTML=card(c);if(c.ws)loadEssay(c);if(hasFT(c))loadArticle(c);if(web&&frameOk(c.url)===undefined)frameAsk([c.url]).then(()=>{if(!sheet.hidden&&frameOk(c.url)&&$('sbody').querySelector(`.card[data-id="${CSS.escape(id)}"]`))openWeb(c)})}sheet.hidden=false;sheet.querySelector('.in').scrollTop=0;document.body.style.overflow='hidden';markRead(id);if(isLive(c)&&!st.seen[id]){st.seen[id]=today;persist()}};
-const closeSheet=()=>{sheet.hidden=true;sheet.querySelector('.in').classList.remove('wv');$('sbody').innerHTML='';document.body.style.overflow='';if(speechSynthesis&&speechSynthesis.speaking)speechSynthesis.cancel();if(!$('v-saved').hidden)drawSaved();if(!$('v-today').hidden)feed.focus({preventScroll:true})};
-$('cls').onclick=closeSheet;sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)closeSheet()});
+/* reader settings and places, kept on this device only */
+const FS=[15,16,17,18,19,20,22,24,27],sheet0=$('sheet'),rIn=sheet0.querySelector('.in'),rpi=$('rpi');
+let RS={fs:4,ff:'serif',th:'auto',pos:{}};try{const r=JSON.parse(localStorage.getItem('curio.reader.v1')||'null');if(r&&typeof r==='object')RS=Object.assign(RS,r)}catch(e){}
+if(!(RS.fs>=0&&RS.fs<FS.length))RS.fs=4;if(!['serif','sans'].includes(RS.ff))RS.ff='serif';if(!['auto','paper','sepia','night'].includes(RS.th))RS.th='auto';if(!RS.pos||typeof RS.pos!=='object')RS.pos={};
+const saveRS=()=>{const k=Object.keys(RS.pos);if(k.length>60)k.slice(0,k.length-60).forEach(x=>delete RS.pos[x]);try{localStorage.setItem('curio.reader.v1',JSON.stringify(RS))}catch(e){}};
+const applyRS=()=>{sheet0.style.setProperty('--rfs',FS[RS.fs]+'px');sheet0.dataset.th=RS.th;sheet0.dataset.ff=RS.ff;$('rfsv').textContent=FS[RS.fs];document.querySelectorAll('#rset [data-rs]').forEach(b=>{if(b.dataset.rs==='fs'){b.disabled=+b.dataset.v<0?RS.fs<=0:RS.fs>=FS.length-1}else b.setAttribute('aria-pressed',RS[b.dataset.rs]===b.dataset.v)})};
+let rCur=null,rMin=0,rClose=0,rLastY=0,rQ=0,rKeepT=0;
+const rSet=on=>{$('rset').hidden=!on;$('raa').setAttribute('aria-expanded',!!on)};
+const rSync=()=>{const on=!!rCur&&st.saved.includes(rCur),b=$('rsv');b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Saved':'Save')};
+const rBar=(c,src,u)=>{$('rsrc').textContent=src||'';$('rleft').textContent='';const x=$('rext');if(u){x.href=u;x.hidden=false}else{x.removeAttribute('href');x.hidden=true}rSync()};
+const rFrac=()=>{const b=$('sbody'),m=b.scrollHeight-b.clientHeight;return m>8?Math.min(1,Math.max(0,b.scrollTop/m)):0};
+const rTick=()=>{if(sheet0.classList.contains('wv'))return;const p=rFrac();rpi.style.transform=`scaleX(${p})`;if(rMin)$('rleft').textContent=p>.97?'Finished':p<.02?`${rMin} min read`:`${Math.max(1,Math.ceil(rMin*(1-p)))} min left`};
+const rKeep=()=>{if(!rCur||!rMin||rMin<3||sheet0.classList.contains('wv'))return;const p=rFrac();if(p>.04&&p<.95)RS.pos[rCur]=Math.round(p*1000)/1000;else delete RS.pos[rCur];saveRS()};
+const rRestore=id=>{const p=RS.pos[id];if(!p||rCur!==id||sheet0.hidden)return;requestAnimationFrame(()=>{const b=$('sbody');b.scrollTop=p*(b.scrollHeight-b.clientHeight);rTick();toast('Back where you left off')})};
+const rStep=d=>{const n=Math.min(FS.length-1,Math.max(0,RS.fs+d));if(n===RS.fs)return;const p=rFrac();RS.fs=n;applyRS();saveRS();const b=$('sbody');b.scrollTop=p*(b.scrollHeight-b.clientHeight)};
+$('sbody').addEventListener('scroll',()=>{if(rQ)return;rQ=requestAnimationFrame(()=>{rQ=0;const y=$('sbody').scrollTop,dy=y-rLastY;rLastY=y;if(!$('rset').hidden)rSet(false);if(dy>6&&y>140)rIn.classList.add('bh');else if(dy<-6||y<60)rIn.classList.remove('bh');rTick();clearTimeout(rKeepT);rKeepT=setTimeout(rKeep,600)})},{passive:true});
+$('raa').onclick=()=>rSet($('rset').hidden);
+$('rset').addEventListener('click',e=>{const b=e.target.closest('[data-rs]');if(!b)return;const k=b.dataset.rs;if(k==='fs')return rStep(+b.dataset.v);RS[k]=b.dataset.v;applyRS();saveRS()});
+document.addEventListener('pointerdown',e=>{if(!$('rset').hidden&&!e.target.closest('#rset,#raa'))rSet(false)});
+addEventListener('pagehide',rKeep);
+applyRS();
+const openWeb=(c,url)=>{const u=https(url||c.url);if(!u)return;const h=host(u);clearTimeout(rClose);sheet.classList.remove('out');sheet.classList.add('wv');rIn.classList.remove('bh');rSet(false);rCur=c.id;rMin=0;rBar(c,h,u);$('rleft').textContent=h;$('raa').hidden=true;rpi.style.transform='scaleX(0)';$('sbody').innerHTML=`<div class="web" data-id="${esc(c.id)}"><div class="wprog"><i></i></div><div class="wfr"><div class="wld" role="status"><div class="wsk" aria-hidden="true"><span class="bone k"></span><span class="bone h"></span><span class="bone h2"></span><span class="bone l"></span><span class="bone l"></span><span class="bone l s"></span><span class="bone l"></span><span class="bone l"></span><span class="bone l s"></span></div><p class="wnote">Opening ${esc(h)}</p></div><iframe title="${esc(c.ti)}" src="${esc(u)}" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms allow-presentation" allow="fullscreen; picture-in-picture"></iframe></div></div>`;const w=$('sbody').querySelector('.web'),fr=w.querySelector('iframe');fr.addEventListener('load',()=>w.classList.add('ok'),{once:true});setTimeout(()=>{if(!w.classList.contains('ok')&&w.isConnected){const n=w.querySelector('.wnote');if(n)n.innerHTML=`<span>${esc(h)} is taking a while.</span><a class="btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Open it in your browser</a>`}},9000)};
+const openSheet=id=>{const c=byId(id);if(!c)return;clearTimeout(rClose);sheet.classList.remove('wv','out');rIn.classList.remove('bh');rSet(false);$('raa').hidden=false;const web=ARTICLE.has(c.src)&&!hasFT(c)&&https(c.url);if(web&&frameOk(c.url)){openWeb(c)}else{rCur=id;rMin=hasFT(c)?Math.max(1,Math.round(c.ft/230)):c.ws?mins(c):0;rBar(c,c.s||kick(c),https(c.url));$('sbody').innerHTML=card(c);Promise.all([c.ws&&loadEssay(c),hasFT(c)&&loadArticle(c)]).then(()=>rRestore(id));if(web&&frameOk(c.url)===undefined)frameAsk([c.url]).then(()=>{if(!sheet.hidden&&frameOk(c.url)&&$('sbody').querySelector(`.card[data-id="${CSS.escape(id)}"]`))openWeb(c)})}sheet.hidden=false;$('sbody').scrollTop=0;rTick();document.body.style.overflow='hidden';$('sbody').focus({preventScroll:true});markRead(id);if(isLive(c)&&!st.seen[id]){st.seen[id]=today;persist()}};
+const closeSheet=()=>{if(sheet.hidden||sheet.classList.contains('out'))return;rKeep();rSet(false);sheet.classList.add('out');if(speechSynthesis&&speechSynthesis.speaking)speechSynthesis.cancel();rClose=setTimeout(()=>{sheet.hidden=true;sheet.classList.remove('wv','out');$('sbody').innerHTML='';rCur=null;document.body.style.overflow='';if(!$('v-saved').hidden)drawSaved();if(!$('v-today').hidden)feed.focus({preventScroll:true})},reduce.matches?0:160)};
+$('cls').onclick=closeSheet;
+document.addEventListener('keydown',e=>{if(sheet.hidden)return;if(e.key==='Escape'){if(!$('rset').hidden){rSet(false);$('raa').focus()}else closeSheet();return}const tg=e.target;if(e.metaKey||e.ctrlKey||e.altKey||(tg&&tg.closest&&tg.closest('input,textarea,select'))||sheet.classList.contains('wv'))return;if(e.key==='+'||e.key==='='){rStep(1);e.preventDefault()}else if(e.key==='-'||e.key==='_'){rStep(-1);e.preventDefault()}});
 /* add or remove one of your own sources; the list lives in this browser only */
 const addMsg=t=>{const m=$('addb');m.disabled=!!t&&t.busy;m.textContent=t&&t.busy?'Adding':'Add'};
 const addSource=async(u,name)=>{if(st.custom.length>=20){toast('You can follow up to 20 of your own sources',3000);return false}if(st.custom.some(f=>f.u===u||f.a===u)){toast('Already in your sources');return false}addMsg({busy:true});
@@ -729,14 +830,14 @@ const op=e.target.closest('[data-open]');if(op)return openSheet(op.dataset.open)
 const b=e.target.closest('[data-act]');
 if(!b){const sl=e.target.closest('.slide[data-id]');if(sl&&!e.target.closest('a,button'))openSheet(sl.dataset.id);return}
 const act=b.dataset.act;
-if(act==='wsave'){const w=b.closest('.web'),id=w&&w.dataset.id,c=id&&byId(id);if(!c)return;if(st.saved.includes(id))st.saved=st.saved.filter(x=>x!==id);else{st.saved=[id,...st.saved];keep(c)}prune();persist();const on=st.saved.includes(id);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Saved':'Save');toast(on?'Saved':'Removed from saved');return}
+if(act==='rsave'){const id=rCur,c=id&&byId(id);if(!c)return;if(st.saved.includes(id))st.saved=st.saved.filter(x=>x!==id);else{st.saved=[id,...st.saved];keep(c)}prune();persist();refreshCard(id);rSync();toast(st.saved.includes(id)?'Saved':'Removed from saved');return}
 if(act==='refresh')return refresh(true);
 if(act==='surprise')return surprise();
 if(act==='next'){closeSheet();go(1);return}
 if(act==='rans'){const r=b.closest('.rv'),rid=r&&r.dataset.rid,rc=rid&&byId(rid);if(!rc||revAns[rid]!=null)return;const i=+b.dataset.i,ok=i===rc.a;revAns[rid]=i;sched(rid,ok);const nr=st.rev[rid];revMsg[rid]=ok?(nr?`Got it. Next check in ${IV[nr.n]} days.`:'Mastered. This one is retired.'):'Not quite. It comes back tomorrow.';touchDay();prune();persist();stats();r.outerHTML=rcard(rc);return}
 const el=b.closest('.card,.slide');if(!el)return;const id=el.dataset.id,c=byId(id);if(!c)return;
 if(act==='ans'){if(st.ans[id]==null){st.ans[id]=+b.dataset.i;keep(c);sched(id,st.ans[id]===c.a);touchDay();persist();stats();refreshCard(id)}}
-else if(act==='save'){if(st.saved.includes(id))st.saved=st.saved.filter(x=>x!==id);else{st.saved=[id,...st.saved];keep(c)}prune();persist();refreshCard(id)}
+else if(act==='save'){if(st.saved.includes(id))st.saved=st.saved.filter(x=>x!==id);else{st.saved=[id,...st.saved];keep(c)}prune();persist();refreshCard(id);if(id===rCur)rSync()}
 else if(act==='idea'){const d=el.querySelector('.deck');if(d)d.scrollBy({left:+b.dataset.d*d.clientWidth,behavior:reduce.matches?'auto':'smooth'})}
 else if(act==='share'){const u=https(c.url)||location.href;try{if(navigator.share)await navigator.share({title:c.ti,url:u});else{await navigator.clipboard.writeText(u);toast('Link copied')}}catch(x){}}
 else if(act==='listen'&&'speechSynthesis' in window){const lb=b.lastChild;if(speechSynthesis.speaking){speechSynthesis.cancel();lb.textContent='Listen';return}const u=new SpeechSynthesisUtterance([c.ti+'.',c.h||'',...(ART[c.id]?ART[c.id].blocks.filter(x=>x.p).map(x=>x.p):c.b||[]),...(c.ideas||[]).map(x=>x.join('. ')),c.u?'Takeaway: '+c.u:''].join(' ').slice(0,4000));u.onend=u.onerror=()=>{lb.textContent='Listen'};lb.textContent='Stop';speechSynthesis.speak(u)}
