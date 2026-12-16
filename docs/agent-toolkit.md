@@ -92,3 +92,15 @@ $ aws amplifygen3 deploy -e production
 ```
 
 Checked after the deploy: `/api/health` answers `{"ok":true,...}`, the home page returns `200`, and `/api/p` returns live Spaceflight News results.
+
+## Content update deploy (16 Dec 2026)
+
+Branch `content-sources` merged to `master` as `5e6b414`: 16 magazines, your own sources and Google News topics (kept on the device), the Astronomy Picture of the Day from APOD's own feed, and a smoother refresh. `node --test test/*.test.mjs` passed (13 of 13) locally and in CloudShell before the deploy.
+
+```
+$ aws amplifygen3 deploy -e production
+✓ Deployment succeeded! (12s)
+  Visit:    https://curio.amplify.app
+```
+
+Checked after the deploy: the home page returns `200`, `/api/reads` reports 16 of 16 magazines ok, `/api/dyk` returns 53 facts, and `/api/feed` reads NASA's APOD feed.
