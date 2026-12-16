@@ -513,7 +513,7 @@ const addNext=(list,gap=1)=>{if(!list.length)return;if(!feed.querySelector('.sli
 const updated=()=>cache.at?'Updated '+when(cache.at).toLowerCase():'';
 const refresh=async(manual)=>{if(loading)return;loading=true;$('rf').classList.add('spin');if(manual){$('ptrt').textContent='Checking for new stories';ptr.classList.add('on','go')}
 const before=new Set(live.map(c=>c.id)),onScreen=()=>new Set([...feed.querySelectorAll('.slide[data-id]')].map(x=>x.dataset.id)),ok={},got=[];let nNew=0,firstNew='';
-const integrate=(k,items)=>{const m=new Map(live.filter(c=>LOADER[c.src]!==k||onScreen().has(c.id)).map(c=>[c.id,c]));items.forEach(c=>{if(c&&c.id&&c.ti)m.set(c.id,Object.assign(m.get(c.id)||{},c))});live=[...m.values()];const fresh=items.filter(c=>c&&!before.has(c.id)&&!st.seen[c.id]&&liveOn().includes(c));got.push(...fresh);
+const integrate=(k,items)=>{const m=new Map(live.filter(c=>LOADER[c.src]!==k||onScreen().has(c.id)).map(c=>[c.id,c]));items.forEach(c=>{if(c&&c.id&&c.ti)m.set(c.id,Object.assign(m.get(c.id)||{},c))});live=[...m.values()];const on=new Set(liveOn().map(c=>c.id)),fresh=[...new Set(items.filter(c=>c&&c.id&&!before.has(c.id)&&!st.seen[c.id]&&on.has(c.id)).map(c=>c.id))].map(id=>m.get(id));got.push(...fresh);
 if(feed.querySelector('.skel')){if(liveOn().filter(c=>!st.seen[c.id]).length>=4)resetFeed();return}
 if(fresh.length&&!manual){nNew+=fresh.length;const id=addNext(fresh,1);if(id){firstNew=firstNew||id;pill(nNew,firstNew)}}};
 try{await Promise.allSettled(needed().map(s=>s.load().then(v=>{ok[s.k]=true;integrate(s.k,v)},()=>{ok[s.k]=false})));
