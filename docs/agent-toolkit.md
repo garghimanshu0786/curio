@@ -151,3 +151,11 @@ $ aws amplifygen3 deploy -e production
 ```
 
 Checked after the deploy: the home page returns `200`, `/api/reads` reports 33 sources with none failing, 229 stories and 115 with full text, and in a browser Explore shows 313 live stories and a search for Karpathy opens his posts in full.
+
+## Round 6 deploy (16 Dec 2026)
+
+The reader became a full-screen reading view. Branch `reader2` was tested on the preview (https://preview-bgxg--curio.amplify.app) at 500 px and 1280 px wide, then merged to `master` (34cd0fc) and deployed with `aws amplifygen3 deploy -e production`.
+
+Checked on the preview: the slim bar (back, source, time left, save, original, Aa), text size 15 to 27 px with the menu staying open, Serif and Sans, Auto, Paper, Sepia and Night themes, the progress line, the bar hiding while reading, the remembered place on a 32 minute essay, an embedded Aeon page filling the screen, and an excerpt with the fade and the "Continue reading" card.
+
+Checked live after the deploy: the page answers 200, it contains the reader bar (`id="rbar"`), and `/api/reads` lists 33 sources with none failing.
