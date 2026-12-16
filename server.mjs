@@ -229,7 +229,7 @@ export async function memo(key, ttl, fn, now = Date.now()) {
 }
 
 // Housekeeping posts (fundraisers, year-end lists of a site's own work) and paid placements are not reading.
-const SKIP = /fundrais|top artwork|top \d+ reads|most viral|newsletter|subscribe|gift guide|\bsale\b|giveaway|\bdeals?\b|sponsored|presented by|in partnership with|webinar/i;
+const SKIP = /reading list \d|links? roundup|fundrais|top artwork|top \d+ reads|most viral|newsletter|subscribe|gift guide|\bsale\b|giveaway|\bdeals?\b|sponsored|presented by|in partnership with|webinar/i;
 // Small thumbnails look blurry on a full-screen card, so Curio asks the page for its share image instead.
 export const smallImg = u => /rs:fill:\d{2,3}:\d{2,3}[:/]|[-_/](\d{2,3})x\d{2,3}[._-]|[-_]thumb\d*\.|\/thumbs?\/|[?&](w|width)=([1-5]\d\d)(&|$)/i.test(u || '');
 const MAX_AGE = 75 * 86400e3;
