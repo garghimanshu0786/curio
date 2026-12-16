@@ -1,6 +1,7 @@
 // Curio API: a small, dependency-free Node.js server that Amplify Gen 3 runs
 // behind /api (see amplify.jsonc). The static app in public/ calls
-// /api/reads, /api/hn and /api/dyk (curated lists, see below) and
+// /api/reads, /api/hn and /api/dyk (curated lists, see below), /api/essay
+// (whole public-domain essays from Wikisource) and
 // /api/p?u=<source URL>; this server fetches the source once, caches it for
 // everyone for a few minutes, and hands back the JSON. Only the free, public
 // sources Curio uses are allowed, so this is not an open proxy.
@@ -325,6 +326,70 @@ export const dyk = () => memo('dyk', 3 * 3600e3, async () => {
 });
 const ONLINE = /\b(youtuber|vtuber|virtual youtuber|influencer|streamer|tiktoker|podcaster)\b/i;
 const BIO = /\b(politician|youtuber|vtuber|influencer|podcaster|actor|actress|singer|rapper|footballer|cricketer|athlete|basketball|baseball|wrestler|model|television presenter|businessman|businesswoman|beauty pageant)\b/i;
+
+// ---------- Timeless classics: whole public-domain essays from Wikisource ----------
+// Each key names one Wikisource page. Every text here was published before 1930 (translations included),
+// so it is public domain in the US, and Wikisource serves it under that status. Only these pages are fetched.
+export const CLASSICS = {
+  'cl-studies': 'The Essays of Francis Bacon/L Of Studies',
+  'cl-truth': 'The Essays of Francis Bacon/I Of Truth',
+  'cl-selfreliance': 'Essays: First Series/Self-Reliance',
+  'cl-walking': 'The Atlantic Monthly/Volume 9/Number 56/Walking',
+  'cl-idlers': 'Virginibus Puerisque and Other Papers/An Apology for Idlers',
+  'cl-aes': 'Virginibus Puerisque and Other Papers/Æs Triplex',
+  'cl-eldorado': 'Virginibus Puerisque and Other Papers/El Dorado',
+  'cl-hat': "All Things Considered/On Running after One's Hat",
+  'cl-whistle': 'The Whistle (Franklin, 1779)',
+  'cl-modest': 'The Works of the Rev. Jonathan Swift/Volume 9/A Modest Proposal',
+  'cl-seneca1': 'Moral letters to Lucilius/Letter 1',
+  'cl-energies': 'The Energies of Men',
+  'cl-hating': 'On the Pleasure of Hating',
+  'cl-philosophy': 'The Problems of Philosophy/Chapter 15',
+  'cl-books': 'On Books and Reading',
+};
+const VOID = new Set(['br', 'hr', 'img', 'input', 'meta', 'link', 'wbr', 'col', 'area', 'source']);
+// Removes every element whose tag and attributes pass test, with all it contains.
+export function dropEls(html, test) {
+  const re = /<([a-z][a-z0-9]*)\b([^>]*)>/gi; let out = '', i = 0, m;
+  while ((m = re.exec(html))) {
+    const tag = m[1].toLowerCase();
+    if (!test(tag, m[2])) continue;
+    let end = re.lastIndex;
+    if (!VOID.has(tag) && !/\/\s*$/.test(m[2])) {
+      const t = new RegExp(`<(/?)${tag}\\b[^>]*>`, 'gi'); t.lastIndex = re.lastIndex; let depth = 1, x;
+      while (depth && (x = t.exec(html))) depth += x[1] ? -1 : (/\/>$/.test(x[0]) ? 0 : 1);
+      end = x ? t.lastIndex : html.length;
+    }
+    out += html.slice(i, m.index); i = end; re.lastIndex = end;
+  }
+  return out + html.slice(i);
+}
+// Wikisource page furniture: headers, notices, licence boxes, page numbers, footnote marks and notes.
+const WS_JUNK = /\bclass="[^"]*\b(ws-noexport|wst-header|ws-header|header_|licenseContainer|wst-license|mw-references-wrap|references|reference|pagenum|ws-pagenum|wst-pagenum|noprint|mw-editsection|mw-heading|navbox|metadata|wst-sidenote|sidenote|wst-rule|wst-dhr|dhr|prp-pages-output-notes|mw-cite-backlink)\b/i;
+// One Wikisource page (parse API HTML) -> the essay's paragraphs as plain text.
+export function wsParas(html) {
+  let h = String(html || '').replace(/<!--[\s\S]*?-->/g, '');
+  h = dropEls(h, (tag, attrs) => /^(style|script|sup|table|h[1-6]|figure|noscript)$/.test(tag) || WS_JUNK.test(attrs) || /\bid="(headerContainer|footer|toc)"/i.test(attrs));
+  h = h.replace(/<br\s*\/?>/gi, '\n');
+  // Paragraphs, and quoted verse set as indented blocks.
+  const paras = [...h.matchAll(/<(p|dd)\b[^>]*>([\s\S]*?)<\/\1>/gi)].map(m => text(m[2].replace(/\n/g, ' ')).replace(/\s+([,.;:!?])/g, '$1').trim())
+    .filter(p => p.length > 1 && !/^[\[(]?\d+[\])]?$/.test(p) && !/^Layout \d+$/i.test(p) && !(p.length < 160 && !/[a-z]/.test(p)));
+  // Titles, running heads and datelines before the first real paragraph.
+  while (paras.length > 1 && paras[0].split(/\s+/).length < 12) paras.shift();
+  // A verse epigraph cut from its opening quote mark reads as broken text, so it goes too.
+  while (paras.length > 1 && paras[0].split(/\s+/).length < 80 && (paras[0].split('"').length - 1) % 2) paras.shift();
+  // Spaces the markup leaves behind: a drop cap split from its word ("I T is"), quotes and possessives set apart.
+  return paras.map(p => p.replace(/^([A-Z]) ([A-Z]+\b)/, '$1$2').replace(/“ /g, '“').replace(/ ”/g, '”').replace(/ ?" ?/g, (m, i, all) => { const open = (all.slice(0, i).split('"').length - 1) % 2 === 0; return open ? (m[0] === ' ' ? ' "' : '"') : (m.endsWith(' ') ? '" ' : '"'); }).replace(/(\w) ('s)\b/g, '$1$2'));
+}
+export const essay = k => memo('essay:' + k, 7 * 86400e3, async () => {
+  const page = CLASSICS[k];
+  const j = JSON.parse(await fetchText('https://en.wikisource.org/w/api.php?action=parse&prop=text&format=json&formatversion=2&redirects=1&disableeditsection=1&disablelimitreport=1&page=' + encodeURIComponent(page), { accept: 'application/json', ms: 15000 }));
+  if (!j.parse || !j.parse.text) throw new Error('no page');
+  const paras = wsParas(j.parse.text);
+  const words = paras.join(' ').split(/\s+/).length;
+  if (words < 300) throw new Error('too short');
+  return JSON.stringify({ k, paras, words, url: 'https://en.wikisource.org/wiki/' + encodeURIComponent(page.replace(/ /g, '_')).replace(/%2F/g, '/') });
+});
 const ROUTES = { '/api/reads': reads, '/api/hn': hnBest, '/api/dyk': dyk };
 
 // ---------- Your own sources: any public RSS or Atom feed, or a Google News topic ----------
@@ -425,6 +490,15 @@ export async function handle(req, res) {
   if (ROUTES[url.pathname]) {
     try {
       return send(res, 200, await ROUTES[url.pathname](), { 'cache-control': 'public, max-age=600' });
+    } catch (e) {
+      return send(res, 502, JSON.stringify({ error: 'source unavailable' }), { 'cache-control': 'no-store' });
+    }
+  }
+  if (url.pathname === '/api/essay') {
+    const k = url.searchParams.get('k') || '';
+    if (!Object.hasOwn(CLASSICS, k)) return send(res, 404, '{"error":"unknown essay"}');
+    try {
+      return send(res, 200, await essay(k), { 'cache-control': 'public, max-age=86400' });
     } catch (e) {
       return send(res, 502, JSON.stringify({ error: 'source unavailable' }), { 'cache-control': 'no-store' });
     }

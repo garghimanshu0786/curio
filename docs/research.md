@@ -13,6 +13,17 @@ A short look at six apps and what Curio took from each. Sources are linked; noth
 
 Read Something Wonderful (a hand-picked list of timeless internet writing by the Matter team) has no public feed or API, so Curio keeps its own list of 19 timeless essays, each checked to load, with a note in our own words and a link to the original.
 
+### Sources for timeless essays (checked 16 Dec 2026, from AWS CloudShell)
+
+| Source | What it offers | Used? |
+|---|---|---|
+| [Wikisource API](https://en.wikisource.org/w/api.php) | Whole public-domain texts through the MediaWiki parse API, free, with a named user agent. | Yes. `/api/essay` reads 15 essays published before 1930, strips page headers, page numbers and footnote marks, and caches each for a week. |
+| [Hacker News Algolia API](https://hn.algolia.com/api) | All-time top stories. | No. Of the stories over 1,200 points posted before November 2023, most are news and launches (Twitter bids, Raspberry Pi, IBM buys Red Hat), not essays. Curio keeps using it only for the week's best. |
+| [Standard Ebooks](https://standardebooks.org/) | Beautifully edited public-domain books. | No. Its robots.txt asks AI agents (claude-user, chatgpt-user and others) not to fetch its text pages, its full feed returned 401 (members only), and a whole-book page can be 1.5 MB. |
+| [Project Gutenberg](https://www.gutenberg.org/) | Whole books. | Still used for the book cards' links. Essays sit inside whole-book files, so Wikisource's one-page-per-essay layout fits better. |
+
+Every link on the 19 modern essays loaded (HTTP 200). Four pages carry subscription prompts: The New Yorker (Gawande, twice), Vogue (Didion) and MIT Technology Review (Asimov), so their button now says they may ask readers to subscribe instead of promising a free read.
+
 ## Design rules used
 
 - **Hick's law** ([Laws of UX](https://lawsofux.com/hicks-law/)): fewer choices on each screen. One status pill instead of toasts plus a spinner; one Surprise me button; Explore's topic chips in one scrolling row with Books and Timeless first.

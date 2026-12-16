@@ -164,3 +164,29 @@ test('batches Wikipedia intros 20 to a request and follows redirects', async () 
   assert.ok(!out.has('Item 1') && !out.has('Item 2'));
   assert.equal(out.size, 23);
 });
+
+test('Timeless classics: Wikisource pages cleaned to the essay alone', async () => {
+  const m = await import('../server.mjs');
+  const html = '<style>.x{}</style><div class="wst-header ws-noexport"><div>Header<p>Not part of the essay at all, just the page header</p></div></div>'
+    + '<p><span class="pagenum">[12]</span>L. Of Studies.</p><h2>Heading</h2>'
+    + '<p>I T is a melancholy object to those who walk through this great town<sup class="reference">[1]</sup>, and " Boswell: We grow weary when idle. " said Fletcher \'s friend.</p>'
+    + '<p>12</p><p>Layout 2</p><dl><dd>Brief is the pain, unending is the joy, says the poet at the very end.</dd></dl>'
+    + '<div class="mw-references-wrap"><ol><li>A footnote</li></ol></div>';
+  assert.deepEqual(m.wsParas(html), [
+    'IT is a melancholy object to those who walk through this great town, and "Boswell: We grow weary when idle." said Fletcher\'s friend.',
+    'Brief is the pain, unending is the joy, says the poet at the very end.',
+  ]);
+  assert.equal(m.dropEls('<div class="a"><div>x</div>y</div>z<br class="a">w', (t, a) => /class="a"/.test(a)), 'zw');
+});
+
+test('/api/essay serves only the listed classics, and the app lists the same pages', async () => {
+  const m = await import('../server.mjs');
+  let st; await m.handle({ method: 'GET', url: '/api/essay?k=../../etc' }, { writeHead: s => { st = s; }, end: () => {} });
+  assert.equal(st, 404);
+  st = null; await m.handle({ method: 'GET', url: '/api/essay?k=toString' }, { writeHead: s => { st = s; }, end: () => {} });
+  assert.equal(st, 404);
+  const { readFile } = await import('node:fs/promises');
+  const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
+  const inApp = Object.fromEntries([...html.matchAll(/\['(cl-[a-z0-9]+)','(?:[^'\\]|\\.)*','(?:[^'\\]|\\.)*','[^']*','((?:[^'\\]|\\.)*)',(\d+),/g)].map(x => [x[1], x[2].replace(/\\'/g, "'")]));
+  assert.deepEqual(inApp, m.CLASSICS);
+});
