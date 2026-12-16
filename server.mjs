@@ -376,7 +376,8 @@ export function wsParas(html) {
     .filter(p => p.length > 1 && !/^[\[(]?\d+[\])]?$/.test(p) && !/^Layout \d+$/i.test(p) && !(p.length < 160 && !/[a-z]/.test(p)));
   // Titles, running heads and datelines before the first real paragraph.
   while (paras.length > 1 && paras[0].split(/\s+/).length < 12) paras.shift();
-  return paras;
+  // Spaces the markup leaves behind: a drop cap split from its word ("I T is"), quotes and possessives set apart.
+  return paras.map(p => p.replace(/^([A-Z]) ([A-Z]+\b)/, '$1$2').replace(/“ /g, '“').replace(/ ”/g, '”').replace(/ ?" ?/g, (m, i, all) => { const open = (all.slice(0, i).split('"').length - 1) % 2 === 0; return open ? (m[0] === ' ' ? ' "' : '"') : (m.endsWith(' ') ? '" ' : '"'); }).replace(/(\w) ('s)\b/g, '$1$2'));
 }
 export const essay = k => memo('essay:' + k, 7 * 86400e3, async () => {
   const page = CLASSICS[k];
