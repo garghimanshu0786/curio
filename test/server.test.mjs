@@ -190,3 +190,38 @@ test('/api/essay serves only the listed classics, and the app lists the same pag
   const inApp = Object.fromEntries([...html.matchAll(/\['(cl-[a-z0-9]+)','(?:[^'\\]|\\.)*','(?:[^'\\]|\\.)*','[^']*','((?:[^'\\]|\\.)*)',(\d+),/g)].map(x => [x[1], x[2].replace(/\\'/g, "'")]));
   assert.deepEqual(inApp, m.CLASSICS);
 });
+
+test('turns a feed article into safe reading blocks', async () => {
+  const { articleBlocks, parseFeed } = await import('../server.mjs');
+  const html = '<p>First <a href="x">para</a> here.</p><script>alert(1)</script><h2>Part two</h2><figure><img src="https://e.com/a.jpg" alt="A cat"><figcaption>A cat, 1890</figcaption></figure><img src="https://e.com/pixel.gif" width="1"><ul><li>One</li><li>Two</li></ul><p><img src="http://e.com/b.jpg">Second</p><p>The post X appeared first on Y.</p>';
+  assert.deepEqual(articleBlocks(html), [{ p: 'First para here.' }, { h: 'Part two' }, { img: 'https://e.com/a.jpg', alt: 'A cat' }, { cap: 'A cat, 1890' }, { li: 'One' }, { li: 'Two' }, { p: 'Second' }]);
+  const long = '<p>' + 'word '.repeat(400) + '</p><p>more text</p><p>end text</p>';
+  const xml = `<rss><channel><item><title>T</title><link>https://e.com/a</link><description>A short summary that is long enough to keep around here.</description><content:encoded><![CDATA[${long}]]></content:encoded></item><item><title>U</title><link>https://e.com/b</link><description>Only a summary, nothing more in this feed at all.</description></item></channel></rss>`;
+  const [a, b] = parseFeed(xml, 10, { withBody: true });
+  assert.ok(a.ft >= 350 && a.blocks.length === 3);
+  assert.equal(b.ft, 0); assert.equal(b.blocks, undefined);
+  assert.equal(parseFeed(xml)[0].blocks, undefined);
+});
+
+test('lets a page into the in-app frame only when its headers allow it', async () => {
+  const { frameable } = await import('../server.mjs');
+  const h = o => k => o[k];
+  assert.equal(frameable(h({})), true);
+  assert.equal(frameable(h({ 'x-frame-options': 'SAMEORIGIN' })), false);
+  assert.equal(frameable(h({ 'x-frame-options': 'DENY' })), false);
+  assert.equal(frameable(h({ 'content-security-policy': "default-src 'self'; frame-ancestors 'self'" })), false);
+  assert.equal(frameable(h({ 'content-security-policy': "frame-ancestors 'none'" })), false);
+  assert.equal(frameable(h({ 'content-security-policy': 'frame-ancestors *', 'x-frame-options': 'DENY' })), true);
+  assert.equal(frameable(h({ 'content-security-policy': "frame-ancestors 'self' https:" })), true);
+  assert.equal(frameable(h({ 'content-security-policy': "script-src 'self'" })), true);
+});
+
+test('article and frame routes refuse bad input', async () => {
+  const { handle } = await import('../server.mjs');
+  const call = async path => { let status, body = ''; await handle({ url: path, method: 'GET' }, { writeHead: s => { status = s; }, end: b => { body = b; } }); return { status, body }; };
+  assert.equal((await call('/api/article?f=quanta&u=http://x.com/a')).status, 400);
+  assert.equal((await call('/api/article?f=https://localhost/feed&u=https://x.com/a')).status, 400);
+  assert.equal((await call('/api/frame')).status, 400);
+  const r = await call('/api/frame?u=https://127.0.0.1/&u=https://localhost/&u=http://x.com/');
+  assert.deepEqual(JSON.parse(r.body), { hosts: {} });
+});

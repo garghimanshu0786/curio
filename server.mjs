@@ -1,7 +1,9 @@
 // Curio API: a small, dependency-free Node.js server that Amplify Gen 3 runs
 // behind /api (see amplify.jsonc). The static app in public/ calls
 // /api/reads, /api/hn and /api/dyk (curated lists, see below), /api/essay
-// (whole public-domain essays from Wikisource) and
+// (whole public-domain essays from Wikisource), /api/article (a whole article
+// when the publisher's own feed carries it), /api/frame (whether a site lets
+// Curio show its pages in an in-app frame) and
 // /api/p?u=<source URL>; this server fetches the source once, caches it for
 // everyone for a few minutes, and hands back the JSON. Only the free, public
 // sources Curio uses are allowed, so this is not an open proxy.
@@ -126,7 +128,43 @@ export const wholeDek = s => { s = String(s || '').trim(); if (!/(…|\.\.\.|\[�
 const cleanDek = s => text(s).replace(/\s*The post .{0,300}? (?:first appeared|appeared first) on .{0,80}?\.?\s*$/i, '').replace(/\s+-\s+(?:by|Directed by|Video by|Film by|Words by)\s.{1,140}?\s(?:Read|Watch|Listen) on \w+\s*$/i, '').replace(/\s+(?:Read|Watch|Listen) on (?:Aeon|Psyche)\s*$/i, '').replace(/\s*(Continue reading|Read more|Read the full).{0,80}$/i, '').trim();
 
 // One RSS 2.0 or Atom feed -> [{title, url, dek, img, date, opening, minutes, author}]
-export function parseFeed(xml, max = 10) {
+// ---------- In-app reading ----------
+// A feed's own article HTML -> plain blocks Curio can draw safely: {h}, {p}, {li}, {cap} text and {img} https pictures.
+// Nothing else survives: no scripts, styles, embeds, forms, links or attributes.
+const FULL_MIN = 350;
+const JUNK_P = /(?:first appeared|appeared first) on|^(?:read more|continue reading|share this|subscribe|sign up|advertisement|related)\b/i;
+const PIXEL = /pixel|feedburner|gravatar|emoji|\/1x1|tracking|stats\.wp|\/wp-includes\/|doubleclick|feeds\.feedblitz|\.gif(\?|$)/i;
+export function articleBlocks(html) {
+  let h = uncdata(String(html || ''));
+  if (!/<(p|h\d|li|img)\b/i.test(h)) h = ents(h);
+  h = h.replace(/<(script|style|noscript|iframe|svg|form|button|select|textarea|object|video|audio)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ');
+  const out = [], seen = new Set();
+  const img = t => { const src = httpsOnly((t.match(/\b(?:data-src|src)=["']([^"']+)["']/i) || [])[1]); if (!src || PIXEL.test(src) || seen.has(src) || /\b(width|height)=["']?1["'\s>]/i.test(t) || seen.size >= 30) return; seen.add(src); out.push({ img: src, alt: clipText(text((t.match(/\balt=["']([^"']*)["']/i) || [])[1] || ''), 160) }); };
+  const re = /<(h[1-6])\b[^>]*>([\s\S]*?)<\/\1>|<p\b[^>]*>([\s\S]*?)<\/p>|<li\b[^>]*>([\s\S]*?)<\/li>|<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>|<img\s[^>]*>/gi;
+  let m;
+  while ((m = re.exec(h)) && out.length < 400) {
+    if (m[0][1].toLowerCase() === 'i' && /^<img/i.test(m[0])) { img(m[0]); continue; }
+    const inner = m[2] ?? m[3] ?? m[4] ?? m[5] ?? '';
+    for (const t of inner.match(/<img\s[^>]*>/gi) || []) img(t);
+    const t = text(inner);
+    if (!t || t.length < 2) continue;
+    if (m[1]) out.push({ h: clipText(t, 200) });
+    else if (m[4] != null) out.push({ li: t });
+    else if (m[5] != null) out.push({ cap: clipText(t, 300) });
+    else if (!JUNK_P.test(t)) out.push({ p: t });
+  }
+  // A trailing "The post … appeared first on …" or a lone link line is the feed's footer, not the article.
+  while (out.length && out[out.length - 1].p && /^(the post|source:|via )/i.test(out[out.length - 1].p)) out.pop();
+  return out;
+}
+// Can Curio show a page inside its own frame? Only when the site's headers allow it:
+// CSP frame-ancestors wins when present (browsers ignore X-Frame-Options then); otherwise any X-Frame-Options says no.
+export function frameable(get) {
+  const csp = String(get('content-security-policy') || ''), m = csp.match(/frame-ancestors\s+([^;]*)/i);
+  if (m) { const v = m[1].trim().toLowerCase().split(/\s+/); return v.some(s => s === '*' || s === 'https:' || /(^|\.|\/\/)amplify\.app\/?$/.test(s) || /^(https:\/\/)?\*\.amplify\.app\/?$/.test(s)); }
+  return !String(get('x-frame-options') || '').trim();
+}
+export function parseFeed(xml, max = 10, { withBody = false } = {}) {
   const blocks = xml.match(/<item[\s>][\s\S]*?<\/item>/gi) || xml.match(/<entry[\s>][\s\S]*?<\/entry>/gi) || [];
   return blocks.slice(0, max).map(b => {
     const title = text(tag(b, 'title'));
@@ -154,7 +192,11 @@ export function parseFeed(xml, max = 10) {
     const cats = (b.match(/<category[^>]*>([\s\S]*?)<\/category>|<category[^>]*term="([^"]+)"/gi) || []).map(c => text(c.replace(/^<category[^>]*term="([^"]+)".*$/i, '$1'))).join(' | ');
     const source = text(tag(b, 'source'));
     const srcUrl = httpsOnly((b.match(/<source[^>]*url="([^"]+)"/i) || [])[1] || '');
-    return { title, url, dek: sentences(wholeDek(dek), 300), cats, source, srcUrl, img, date: isNaN(Date.parse(date)) ? '' : new Date(date).toISOString(), opening, minutes: nWords > 600 ? Math.round(nWords / 230) : 0, author: clipText(author, 60) };
+    // ft: the publisher's own feed carries the whole article (350 words or more), so Curio can show it in-app as feed readers do.
+    const ft = nWords >= FULL_MIN && articleBlocks(full).length >= 3 ? nWords : 0;
+    const out = { title, url, dek: sentences(wholeDek(dek), 300), cats, source, srcUrl, img, date: isNaN(Date.parse(date)) ? '' : new Date(date).toISOString(), opening, minutes: nWords > 600 ? Math.round(nWords / 230) : 0, author: clipText(author, 60), ft };
+    if (withBody && ft) out.blocks = articleBlocks(full);
+    return out;
   }).filter(x => x.title && x.url);
 }
 
@@ -440,9 +482,14 @@ export const logoOf = home => memo('logo:' + home, 24 * 3600e3, async () => {
   if (m.icon) { try { return httpsOnly(new URL(m.icon, url).toString()); } catch {} }
   return '';
 });
-export const userFeed = raw => memo('feed:' + raw, 15 * 60e3, async () => {
+// The feed itself, found from a feed or site address and shared for 15 minutes by every route that reads it.
+export const loadFeed = raw => memo('raw:' + raw, 15 * 60e3, async () => {
   let { url, body } = await fetchPublic(raw, { accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml, text/html;q=0.8' });
   if (!isFeed(body)) { const alt = feedLink(body, url); if (!alt) throw Object.assign(new Error('not a feed'), { status: 422 }); ({ url, body } = await fetchPublic(alt, { accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml' })); if (!isFeed(body)) throw Object.assign(new Error('not a feed'), { status: 422 }); }
+  return { url, body };
+});
+export const userFeed = raw => memo('feed:' + raw, 15 * 60e3, async () => {
+  const { url, body } = await loadFeed(raw);
   const host = new URL(url).hostname.replace(/^www\./, '');
   let items = parseFeed(body, 20);
   const gnews = host === 'news.google.com';
@@ -462,6 +509,36 @@ export const userFeed = raw => memo('feed:' + raw, 15 * 60e3, async () => {
   if (gnews) { const q = new URL(url).searchParams.get('q'); title = q ? 'Google News: ' + q : title.replace(/\s*-\s*Google News$/i, '') === title ? title : 'Google News: ' + title.replace(/\s*-\s*Google News$/i, ''); }
   return JSON.stringify({ at: new Date().toISOString(), url, title: clipText(title, 60), site: host, items: items.map(({ cats, source, srcUrl, ...x }) => ({ ...x, site: x.site || host })) });
 });
+
+// /api/article?f=<magazine key or feed address>&u=<article address>: the whole article as the publisher's own feed carries it.
+// Only articles whose feed holds the full text are served; Curio never fetches or copies an article page.
+const sameUrl = (a, b) => { try { const x = new URL(a), y = new URL(b); return x.hostname.replace(/^www\./, '') === y.hostname.replace(/^www\./, '') && x.pathname.replace(/\/+$/, '') === y.pathname.replace(/\/+$/, ''); } catch { return false; } };
+export const article = (f, u) => memo('art:' + f + '|' + u, 60 * 60e3, async () => {
+  const mag = READS.find(r => r.k === f), { body } = await loadFeed(mag ? mag.url : f);
+  const x = parseFeed(body, 40, { withBody: true }).find(i => sameUrl(i.url, u));
+  if (!x || !x.blocks) throw Object.assign(new Error('no full text'), { status: 404 });
+  return JSON.stringify({ url: x.url, words: x.ft, blocks: x.blocks });
+});
+// /api/frame?u=…&u=…: for each site, whether its headers let Curio show its pages in an in-app frame. Checked once a day per site.
+export const frameOk = host => memo('frame:' + host, 24 * 3600e3, async () => {
+  let u = await publicUrl('https://' + host + '/');
+  for (let hop = 0; u && hop < 4; hop++) {
+    const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 5000);
+    try {
+      const r = await fetch(u, { signal: ac.signal, headers: { 'user-agent': UA, accept: 'text/html' }, redirect: 'manual' });
+      try { await r.body?.cancel(); } catch {}
+      if (r.status >= 300 && r.status < 400 && r.headers.get('location')) { u = await publicUrl(new URL(r.headers.get('location'), u)); continue; }
+      return r.ok && frameable(k => r.headers.get(k));
+    } finally { clearTimeout(timer); }
+  }
+  return false;
+});
+export async function frames(urls) {
+  const hosts = [...new Set(urls.map(x => { try { const v = new URL(x); return v.protocol === 'https:' && !v.username && (!v.port || v.port === '443') && !PRIVATE.test(v.hostname) && v.hostname.includes('.') ? v.hostname.toLowerCase() : ''; } catch { return ''; } }).filter(Boolean))].slice(0, 40);
+  const out = {};
+  await pool(hosts, 8, async h => { try { out[h] = await frameOk(h); } catch { out[h] = false; } });
+  return JSON.stringify({ hosts: out });
+}
 
 function send(res, status, body, headers = {}) {
   res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'x-content-type-options': 'nosniff', ...headers });
@@ -502,6 +579,21 @@ export async function handle(req, res) {
     } catch (e) {
       return send(res, 502, JSON.stringify({ error: 'source unavailable' }), { 'cache-control': 'no-store' });
     }
+  }
+  if (url.pathname === '/api/article') {
+    const f = url.searchParams.get('f') || '', u = url.searchParams.get('u') || '';
+    if (f.length > 2000 || u.length > 2000 || !/^https:/i.test(u) || !(READS.some(r => r.k === f) || (await publicUrl(f)))) return send(res, 400, '{"error":"bad request"}');
+    try {
+      return send(res, 200, await article(f, u), { 'cache-control': 'public, max-age=3600' });
+    } catch (e) {
+      const st = e.status === 404 || e.status === 422 ? 404 : 502;
+      return send(res, st, JSON.stringify({ error: st === 404 ? 'no full text in the feed' : 'source unavailable' }), { 'cache-control': 'no-store' });
+    }
+  }
+  if (url.pathname === '/api/frame') {
+    const us = url.searchParams.getAll('u').filter(x => x.length <= 2000).slice(0, 60);
+    if (!us.length) return send(res, 400, '{"error":"bad request"}');
+    return send(res, 200, await frames(us), { 'cache-control': 'public, max-age=3600' });
   }
   if (url.pathname === '/api/feed') {
     const raw = url.searchParams.get('u') || '';
