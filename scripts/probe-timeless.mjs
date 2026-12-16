@@ -1,0 +1,23 @@
+// Temporary: checks candidate sources for the Timeless section. Run in CloudShell.
+const UA = { 'user-agent': 'Curio/1.0 (reading app; https://curio.amplify.app)' };
+const get = async (u, o = {}) => { const c = new AbortController(); const t = setTimeout(() => c.abort(), 15000); try { const r = await fetch(u, { headers: UA, redirect: 'follow', signal: c.signal, ...o }); const b = await r.text(); return { s: r.status, b, u: r.url }; } catch (e) { return { s: 'ERR ' + e.name, b: '' }; } finally { clearTimeout(t); } };
+const mode = process.argv[2];
+if (mode === 'ws') {
+  const qs = ['Of Studies Bacon 1625', 'Of Truth Bacon essays', 'Self-Reliance Emerson', 'Walking Thoreau Atlantic 1862', 'An Apology for Idlers Stevenson', 'On Going a Journey Hazlitt', 'Of Friendship Montaigne Cotton', 'Advice to Youth Twain', 'Corn-pone Opinions', 'On Running After One\'s Hat', 'The Whistle Franklin', 'A Modest Proposal Swift', 'The American Scholar Emerson', 'Civil Disobedience Thoreau', 'Moral letters to Lucilius Letter 1 On saving time', 'The Energies of Men William James', 'Dream-Children Lamb', 'A Liberal Education Huxley', 'Compensation Emerson', 'On the Pleasure of Hating Hazlitt', 'Of Experience Montaigne', 'El Dorado Stevenson Virginibus', 'Aes Triplex Stevenson', 'Of Great Place Bacon', 'The Over-Soul Emerson', 'History Emerson Essays First Series'];
+  for (const q of qs) { const r = await get('https://en.wikisource.org/w/api.php?action=query&list=search&srlimit=4&format=json&srsearch=' + encodeURIComponent(q)); try { console.log(q, '=>', JSON.parse(r.b).query.search.map(x => x.title + ' [' + x.wordcount + ']').join(' | ')); } catch { console.log(q, 'ERR', r.s); } }
+}
+if (mode === 'page') {
+  for (const p of process.argv.slice(3)) { const r = await get('https://en.wikisource.org/w/api.php?action=parse&prop=text%7Ccategories&format=json&formatversion=2&redirects=1&page=' + encodeURIComponent(p)); try { const j = JSON.parse(r.b); if (j.error) { console.log(p, 'ERR', j.error.info); continue; } const h = j.parse.text; const paras = (h.match(/<p[\s>][\s\S]*?<\/p>/g) || []).map(x => x.replace(/<[^>]+>/g, '').trim()).filter(x => x.length > 60); console.log(p, '=>', j.parse.title, 'paras', paras.length, 'words', paras.join(' ').split(/\s+/).length, '| first:', (paras[0] || '').slice(0, 120)); } catch { console.log(p, 'ERR', r.s); } }
+}
+if (mode === 'hn') {
+  const r = await get('https://hn.algolia.com/api/v1/search?tags=story&numericFilters=points%3E1200,created_at_i%3C1700000000&hitsPerPage=100');
+  const j = JSON.parse(r.b); console.log('hits', j.nbHits);
+  for (const h of j.hits) console.log(h.points, h.created_at.slice(0, 4), h.title, '|', h.url);
+}
+if (mode === 'links') {
+  for (const u of process.argv.slice(3)) { const r = await get(u); const pw = /paywall|subscribe to (continue|read)|already a subscriber|sign in to continue|metered|piano/i.test(r.b) ? 'PAYWALL?' : ''; console.log(r.s, Math.round(r.b.length / 1024) + 'KB', pw, u, r.u && r.u !== u ? '-> ' + r.u : ''); }
+}
+if (mode === 'rsw') {
+  for (const u of ['https://www.readsomethingwonderful.com/', 'https://www.readsomethingwonderful.com/rss.xml', 'https://www.readsomethingwonderful.com/feed', 'https://www.readsomethingwonderful.com/robots.txt', 'https://standardebooks.org/feeds/opds', 'https://standardebooks.org/robots.txt']) { const r = await get(u); console.log(r.s, r.b.length, u, r.b.slice(0, 160).replace(/\s+/g, ' ')); }
+}
+console.log('DONE-' + mode);
