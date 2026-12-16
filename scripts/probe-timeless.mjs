@@ -20,4 +20,9 @@ if (mode === 'links') {
 if (mode === 'rsw') {
   for (const u of ['https://www.readsomethingwonderful.com/', 'https://www.readsomethingwonderful.com/rss.xml', 'https://www.readsomethingwonderful.com/feed', 'https://www.readsomethingwonderful.com/robots.txt', 'https://standardebooks.org/feeds/opds', 'https://standardebooks.org/robots.txt']) { const r = await get(u); console.log(r.s, r.b.length, u, r.b.slice(0, 160).replace(/\s+/g, ' ')); }
 }
+if (mode === 'se') {
+  const r0 = await get('https://standardebooks.org/robots.txt'); console.log('robots', r0.s, r0.b.replace(/\s+/g, ' ').slice(0, 300));
+  const books = ['ralph-waldo-emerson/essays', 'francis-bacon/essays', 'robert-louis-stevenson/virginibus-puerisque', 'seneca/dialogues/aubrey-stewart', 'seneca/moral-letters-to-lucilius/richard-mott-gummere', 'michel-de-montaigne/essays/charles-cotton', 'charles-lamb/essays-of-elia', 'william-hazlitt/table-talk', 'g-k-chesterton/all-things-considered', 'henry-david-thoreau/walking', 'henry-david-thoreau/short-works', 'arnold-bennett/how-to-live-on-24-hours-a-day', 'jonathan-swift/short-works', 'mark-twain/short-works', 'virginia-woolf/the-common-reader', 'william-james/essays', 'benjamin-franklin/short-works', 'oscar-wilde/the-soul-of-man-under-socialism', 'max-beerbohm/and-even-now', 'bertrand-russell/the-problems-of-philosophy', 'leo-tolstoy/what-is-art/aylmer-maude'];
+  for (const b of books) { const r = await get('https://standardebooks.org/ebooks/' + b + '/text/single-page'); const secs = [...r.b.matchAll(/<section[^>]*id="([^"]+)"[^>]*>\s*(?:<header>\s*)?<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/g)].map(m => m[1] + '=' + m[2].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().slice(0, 30)); console.log(r.s, Math.round(r.b.length / 1024) + 'KB', b, r.u && !r.u.endsWith('single-page') ? '-> ' + r.u : '', secs.length, secs.slice(0, 40).join('; ')); }
+}
 console.log('DONE-' + mode);
