@@ -104,3 +104,15 @@ $ aws amplifygen3 deploy -e production
 ```
 
 Checked after the deploy: the home page returns `200`, `/api/reads` reports 16 of 16 magazines ok, `/api/dyk` returns 53 facts, and `/api/feed` reads NASA's APOD feed.
+
+## Round 2 deploy (16 Dec 2026)
+
+Branch `refresh-books` merged to `master` as `97dfef2`: classic books in five ideas (8 public-domain books, Curio's own words, Project Gutenberg links), 19 Timeless essays, a Surprise me button, 5 more magazines (21 in all), publisher icons on Google News cards, a fixed Google News section button, and one status pill for refresh. Research notes are in `docs/research.md`. Tested on the preview first. `node --test test/*.test.mjs` passed (13 of 13) locally and in CloudShell before the deploy.
+
+```
+$ aws amplifygen3 deploy -e production
+✓ Deployment succeeded! (11s)
+✓ https://curio.amplify.app answers 200
+```
+
+Checked after the deploy: the home page returns `200` (122,779 bytes) with the books in it, `/api/reads` reports 21 of 21 magazines ok with 150 stories, and `/api/feed` on Google News Science returns 15 stories with publisher icons on 5.
