@@ -109,6 +109,7 @@ test('your own sources: finds a site feed, reads Google News headlines', async (
   const { pageMeta } = await import('../server.mjs');
   assert.equal(pageMeta('<head><link rel="icon" href="/f.ico"><link rel="apple-touch-icon" sizes="180x180" href="/touch-180.png"></head>').icon, '/touch-180.png');
   assert.equal(pageMeta('<head><title>x</title></head>').icon, '');
+  assert.equal(pageMeta('<head><link rel="icon" sizes="32x32" href="/s.png"><link rel="icon" sizes="192x192" href="/b.png"></head>').icon, '/b.png');
 });
 
 test('/api/feed reads a feed the person added, and refuses private addresses', async () => {

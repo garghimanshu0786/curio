@@ -159,7 +159,16 @@ export function parseFeed(xml, max = 10) {
 
 // <meta> tags of a page -> { title, description, image, site }
 // A site's own square icon (apple-touch-icon, about 180px), used as the publisher badge on Google News cards.
-const iconOf = head => { let best = ''; for (const t of head.match(/<link\s[^>]*>/gi) || []) { if (!/rel=["']?[^"'>]*apple-touch-icon/i.test(t)) continue; const h = (t.match(/href=["']([^"']+)["']/i) || [])[1]; if (h) { best = ents(h); if (/180|192|512/.test(t)) break; } } return best; };
+const iconOf = head => {
+  let touch = '', big = '';
+  for (const t of head.match(/<link\s[^>]*>/gi) || []) {
+    const h = ents((t.match(/href=["']([^"']+)["']/i) || [])[1] || ''); if (!h) continue;
+    if (/rel=["']?[^"'>]*apple-touch-icon/i.test(t)) { if (!touch || /180|192|512/.test(t)) touch = h; }
+    // A plain site icon is used only when it is big enough not to blur: 96px and up, or a vector.
+    else if (/rel=["']?(shortcut )?icon/i.test(t) && !big && ((+(t.match(/sizes=["']?(\d+)x/i) || [])[1] >= 96) || /\.svg(\?|$)/i.test(h))) big = h;
+  }
+  return touch || big;
+};
 export function pageMeta(html) {
   const head = html.slice(0, 200000), m = {};
   for (const t of head.match(/<meta\s[^>]*>/gi) || []) {

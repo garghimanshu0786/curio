@@ -227,7 +227,7 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .dnav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}.dnav .btn{min-height:44px;padding:0 16px}.dnav .btn[disabled]{opacity:.35}
 .dots{display:flex;gap:6px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--ink)}
 .cr2{margin:14px 0 0}
-.logo{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:26%;max-width:104px;aspect-ratio:1;border-radius:22%;overflow:hidden;background:#fff;box-shadow:0 10px 30px rgb(0 0 0/.35)}.sc .logo{z-index:-1}.th .logo{width:46%}
+.logo{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:26%;max-width:104px;aspect-ratio:1;border-radius:22%;overflow:hidden;background:#fff;box-shadow:0 10px 30px rgb(0 0 0/.35)}.sc .logo{z-index:-1}.logo.ini{display:grid;place-items:center;font-family:var(--serif);font-weight:600;font-size:clamp(20px,9vw,52px);color:#111}.th .logo.ini{font-size:15px}.th .logo{width:46%}
 .sup{background:var(--ink);color:var(--bg);margin-top:16px}.sup span{color:inherit;opacity:.65}
 #chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-20px;padding-right:20px}#chips::-webkit-scrollbar{display:none}#chips .chip{flex:none}
 .chip{min-height:44px;padding:0 14px}
@@ -523,7 +523,7 @@ const prune=()=>{const need=new Set([...st.saved,...Object.keys(st.rev)]);Object
 const mins=c=>Math.max(1,Math.round([c.h,...(c.b||[]),...(c.ideas||[]).flat(),c.u||'',c.q||''].join(' ').split(/\s+/).length/200));
 const isLive=c=>!!c.src;
 const coarse=matchMedia('(pointer: coarse)').matches;
-const media=(c,mode)=>art(c,mode)+(https(c.img)?`<img class="ph" src="${esc(c.img)}" alt="" loading="${mode==='slide'?'eager':'lazy'}" decoding="async" referrerpolicy="no-referrer">`:https(c.logo)?`<span class="logo"><img class="lgi" src="${esc(c.logo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>`:'');
+const media=(c,mode)=>art(c,mode)+(https(c.img)?`<img class="ph" src="${esc(c.img)}" alt="" loading="${mode==='slide'?'eager':'lazy'}" decoding="async" referrerpolicy="no-referrer">`:https(c.logo)?`<span class="logo"><img class="lgi" src="${esc(c.logo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>`:c.src==='custom'&&c.s&&c.s!==c.t?`<span class="logo ini">${esc((c.s.match(/[A-Za-z0-9]/)||['·'])[0].toUpperCase())}</span>`:'');
 const label=c=>isLive(c)?(c.src==='research'&&c.fld?c.fld:c.t):c.t;
 const card=c=>{const a=st.ans[c.id],sv=st.saved.includes(c.id),done=a!=null;
 const opts=(c.o||[]).map((o,i)=>{const cls=done?(i===c.a?' ok':(i===a?' no':'')):'';const tag=done?(i===c.a?'<i>Correct</i>':(i===a?'<i>Your pick</i>':'')):'';return `<button class="opt${cls}" data-act="ans" data-i="${i}"><span>${esc(o)}</span>${tag}</button>`}).join('');
