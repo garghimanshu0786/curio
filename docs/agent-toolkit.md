@@ -140,3 +140,14 @@ $ aws amplifygen3 deploy -e production
 ```
 
 Checked after the deploy: the home page returns `200`, `/api/reads` reports 21 sources with 51 full-text stories, `/api/article` returns Noema's 994-word article, `/api/frame` says aeon.co can be framed and quantamagazine.org cannot, a bad input returns `400`, and in a browser the Noema story opens in full without a repeated opening line.
+
+## Round 5 deploy (16 Dec 2026)
+
+Branch `sources2` merged to `master` as `58e560b`: 12 more sources (Tedium, The GitHub Blog, IEEE Spectrum, Cal Paterson, cleberg.net, Andrej Karpathy, Neal Stephenson, Distill, Simon Willison, Lil'Log, Dan Luu, Astral Codex Ten), routed through the same reader paths. Then `da16e72` shows the year on stories older than about ten months. Tested on the preview first. `node --test test/*.test.mjs` passed (19 of 19) before each deploy.
+
+```
+$ aws amplifygen3 deploy -e production
+✓ https://curio.amplify.app answers 200
+```
+
+Checked after the deploy: the home page returns `200`, `/api/reads` reports 33 sources with none failing, 229 stories and 115 with full text, and in a browser Explore shows 313 live stories and a search for Karpathy opens his posts in full.
