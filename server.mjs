@@ -168,7 +168,7 @@ export function articleBlocks(html) {
     else if (!JUNK_P.test(t)) out.push({ p: t });
   }
   // A trailing "The post … appeared first on …" or a lone link line is the feed's footer, not the article.
-  while (out.length && out[out.length - 1].p && /^(the post|source:|via )/i.test(out[out.length - 1].p)) out.pop();
+  while (out.length && out[out.length - 1].p && /^(the post|source:|via |you are only seeing the long-form|view website\b)/i.test(out[out.length - 1].p)) out.pop();
   return out;
 }
 // Can Curio show a page inside its own frame? Only when the site's headers allow it:

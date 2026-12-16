@@ -239,4 +239,7 @@ test('whole article in the description counts as full text, a cut-off one does n
   assert.equal((await polish(old, { meta })).length, 0);
   assert.equal((await polish(old, { meta, age: Infinity, blog: true })).length, 1);
   assert.equal(new Set(READS.map(r => r.k)).size, READS.length);
+  const { articleBlocks } = await import('../server.mjs');
+  assert.deepEqual(articleBlocks('<p>Body text.</p><p>You are only seeing the long-form articles from my blog. Subscribe to /atom/everything/.</p>'), [{ p: 'Body text.' }]);
+  assert.deepEqual(articleBlocks('<p>A place.</p><p>View website · Open in Google Maps</p>'), [{ p: 'A place.' }]);
 });
