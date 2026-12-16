@@ -24,6 +24,26 @@ Read Something Wonderful (a hand-picked list of timeless internet writing by the
 
 Every link on the 19 modern essays loaded (HTTP 200). Four pages carry subscription prompts: The New Yorker (Gawande, twice), Vogue (Didion) and MIT Technology Review (Asimov), so their button now says they may ask readers to subscribe instead of promising a free read.
 
+## Reading inside Curio (16 Dec 2026)
+
+Curiosity keeps readers in the app instead of sending them to the publisher. Google Labs' [Dreambeans](https://blog.google/innovation-and-ai/models-and-research/google-labs/dreambeans/) (US, Google AI Ultra) gives a finite daily set of stories "without the endless scroll", each with its own illustration and a deeper view on tap, with favourites saved to a library. Curio already had the finite daily goal, varied art, saves and a deeper sheet; the missing piece was reading the article without leaving.
+
+Curio does not rewrite articles with AI or copy text a publisher kept out of its feed. Instead every card opens in one reader with three paths, in this order:
+
+1. **The whole article from the publisher's own feed**, the way feed readers show it, credited and linked.
+2. **The publisher's page inside Curio**, when the site's X-Frame-Options and CSP frame-ancestors headers allow it (checked once a day per site).
+3. **The excerpt and a "Continue on [site]" button** that opens the page in the browser.
+
+Which path each source took on the preview, 16 Dec 2026 (full text counted as recent items with at least 350 words in the feed):
+
+| Path | Sources |
+|---|---|
+| Whole article from the feed | JSTOR Daily 8/8, The Marginalian 8/8, Noema 8/8, Open Culture 8/8, Construction Physics 4/4, Experimental History 4/4, NASA Earth Observatory 6/8, Colossal 4/8, Longreads 1/8 |
+| Page inside Curio | Aeon, Asterisk, Nautilus, Psyche, Our World in Data, the rest of Longreads; Wikipedia, Wikisource, Project Gutenberg; 13 of the 17 Hacker News sites checked |
+| Excerpt and Continue | Quanta Magazine, Smithsonian, Atlas Obscura, Knowable Magazine, Science News, Undark, The Public Domain Review, the rest of Colossal and Earth Observatory; Google News; NASA APOD |
+
+Feed word counts were at or above the word count of the paragraphs on the publisher's own page for Noema, JSTOR Daily, The Marginalian and Open Culture, so those feeds carry the whole piece.
+
 ## Design rules used
 
 - **Hick's law** ([Laws of UX](https://lawsofux.com/hicks-law/)): fewer choices on each screen. One status pill instead of toasts plus a spinner; one Surprise me button; Explore's topic chips in one scrolling row with Books and Timeless first.
