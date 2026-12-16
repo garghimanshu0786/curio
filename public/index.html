@@ -499,7 +499,7 @@ const paras=s=>{s=String(s||'').trim();if(!s)return [];const out=[],sn=s.match(/
 const junk=s=>(strip(s).match(/\b(Archive|Submissions|Index|Search|Calendar|RSS|Education|Discuss)\b/g)||[]).length>=4;
 const https=u=>/^https:\/\//.test(u||'')?u:'';
 const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return ''}};
-const when=d=>{if(!d)return '';const t=new Date(d);if(isNaN(t))return '';const h=(Date.now()-t)/36e5;if(h<1)return 'Just now';if(h<24)return `${Math.floor(h)}h ago`;if(h<48)return 'Yesterday';return t.toLocaleDateString(undefined,{day:'numeric',month:'short'})};
+const when=d=>{if(!d)return '';const t=new Date(d);if(isNaN(t))return '';const h=(Date.now()-t)/36e5;if(h<1)return 'Just now';if(h<24)return `${Math.floor(h)}h ago`;if(h<48)return 'Yesterday';return t.toLocaleDateString(undefined,h<24*300?{day:'numeric',month:'short'}:{day:'numeric',month:'short',year:'numeric'})};
 const rawJSON=async(url,ms=10000)=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms);try{const r=await fetch(url,{signal:ac.signal});if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}return await r.json()}finally{clearTimeout(tm)}};
 /* Curio's own API on AWS Amplify (/api/p) fetches each source server-side, caches it for everyone and adds the NASA key. If it isn't there (opened as a plain file), go direct. */
 let PROXY_OFF=!/^https?:$/.test(location.protocol);
