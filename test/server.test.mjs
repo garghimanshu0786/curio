@@ -136,3 +136,26 @@ test('quality: drops one-line teasers, sponsored posts and duplicate stories', a
   assert.match(out[0].dek, /^Big brown bats/);
   assert.equal(dedupe([{ title: 'GitHub Sponsors took a $1k fee' }, { title: 'GitHub Sponsors is still not paying devs' }]).length, 1);
 });
+
+test('batches Wikipedia intros 20 to a request and follows redirects', async () => {
+  const m = await import('../server.mjs');
+  const titles = Array.from({ length: 25 }, (_, i) => 'Item ' + i);
+  const calls = [];
+  const get = async u => {
+    calls.push(u);
+    const asked = decodeURIComponent(u.split('titles=')[1]).split('|');
+    return JSON.stringify({ query: {
+      redirects: asked.includes('Item 0') ? [{ from: 'Item 0', to: 'Item Zero' }] : [],
+      pages: asked.map(t => t === 'Item 0' ? { title: 'Item Zero', extract: 'Item Zero is a long enough opening paragraph about the thing.', pageprops: { 'wikibase-shortdesc': 'A thing' }, original: { source: 'https://upload.wikimedia.org/a.jpg', width: 800 } }
+        : t === 'Item 1' ? { title: t, extract: 'Item 1 may refer to several different things in this list.', pageprops: { disambiguation: '' } }
+        : t === 'Item 2' ? { title: t, missing: true } : { title: t, extract: t + ' is a long enough opening paragraph about the thing.' })
+    } });
+  };
+  const out = await m.wikiIntros(titles, get);
+  assert.equal(calls.length, 2);
+  assert.equal(out.get('Item 0').title, 'Item Zero');
+  assert.equal(out.get('Item 0').desc, 'A thing');
+  assert.equal(out.get('Item 0').img, 'https://upload.wikimedia.org/a.jpg');
+  assert.ok(!out.has('Item 1') && !out.has('Item 2'));
+  assert.equal(out.size, 23);
+});

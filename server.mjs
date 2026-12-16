@@ -268,6 +268,24 @@ export const hnBest = () => memo('hn', 30 * 60e3, async () => {
 });
 
 const wimgOf = p => { const o = p.originalimage, t = p.thumbnail; if (o && o.source && o.width <= 1800 && !/\.(svg|tif)/i.test(o.source)) return o.source; return t && t.source ? t.source.replace(/\/\d+px-/, '/960px-') : ''; };
+// Intro paragraph, short description and lead picture for up to 60 article titles, 20 to a request. Disambiguation pages are left out.
+export async function wikiIntros(titles, get = u => fetchText(u, { accept: 'application/json' })) {
+  const W = 'https://en.wikipedia.org/w/api.php?format=json&formatversion=2&action=query&redirects=1&prop=extracts%7Cpageimages%7Cpageprops&exintro=1&explaintext=1&exlimit=20&piprop=original%7Cthumbnail&pithumbsize=960&pilimit=20&ppprop=wikibase-shortdesc%7Cdisambiguation&titles=';
+  const out = new Map();
+  for (let i = 0; i < titles.length; i += 20) {
+    const batch = titles.slice(i, i + 20);
+    let q; try { q = JSON.parse(await get(W + encodeURIComponent(batch.join('|')))).query || {}; } catch { continue; }
+    const alias = new Map([...(q.normalized || []), ...(q.redirects || [])].map(n => [n.from, n.to]));
+    const byTitle = new Map((q.pages || []).map(p => [p.title, p]));
+    for (const t of batch) {
+      let k = t; for (let n = 0; n < 3 && alias.has(k); n++) k = alias.get(k);
+      const p = byTitle.get(k); const pp = (p && p.pageprops) || {};
+      if (!p || p.missing || pp.disambiguation !== undefined || !p.extract) continue;
+      out.set(t, { title: p.title, desc: pp['wikibase-shortdesc'] || '', extract: p.extract.split('\n').find(x => x.trim().length > 40) || p.extract, img: wimgOf({ originalimage: p.original, thumbnail: p.thumbnail }) });
+    }
+  }
+  return out;
+}
 export const dyk = () => memo('dyk', 3 * 3600e3, async () => {
   // Today's set from the Main Page template, plus the sets of the last few days from its history.
   const W = 'https://en.wikipedia.org/w/api.php?format=json&formatversion=2&';
@@ -276,10 +294,11 @@ export const dyk = () => memo('dyk', 3 * 3600e3, async () => {
   // A few at a time: Wikipedia turns away bursts of parse requests.
   const pages = await pool(pick, 3, r => fetchText(W + 'action=parse&prop=text&oldid=' + r.revid, { accept: 'application/json' }).then(t => JSON.parse(t).parse.text));
   const html = pages.filter(Boolean).join('\n');
-  const hooks = parseDyk(html, 48);
+  const hooks = parseDyk(html, 60);
   if (!hooks.length) throw new Error('no hooks');
-  const sums = await pool(hooks, 6, h => fetchText(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(h.title.replace(/ /g, '_'))}`, { accept: 'application/json', ms: 6000 }).then(JSON.parse));
-  const items = hooks.map((h, i) => { const p = sums[i]; if (!p || !p.extract || p.type === 'disambiguation') return null; return { id: 'dyk' + Buffer.from(h.title).toString('base64url').slice(0, 24), hook: h.hook, title: text(p.titles && p.titles.normalized || p.title || h.title), desc: text(p.description || ''), extract: text(p.extract), img: httpsOnly(wimgOf(p)), url: httpsOnly(p.content_urls && p.content_urls.mobile && p.content_urls.mobile.page) || `https://en.wikipedia.org/wiki/${encodeURIComponent(h.title.replace(/ /g, '_'))}` }; }).filter(Boolean);
+  // One batched query per 20 articles: the per-page summary API rate-limits bursts of 40+ requests.
+  const sums = await wikiIntros(hooks.map(h => h.title));
+  const items = hooks.map(h => { const p = sums.get(h.title); if (!p || !p.extract) return null; return { id: 'dyk' + Buffer.from(h.title).toString('base64url').slice(0, 24), hook: h.hook, title: text(p.title || h.title), desc: text(p.desc || ''), extract: text(p.extract), img: httpsOnly(p.img), url: 'https://en.wikipedia.org/wiki/' + encodeURIComponent((p.title || h.title).replace(/ /g, '_')) }; }).filter(Boolean);
   // Lead with hooks that have a picture, and leave out quick bios of living entertainers, athletes and candidates: they read as trivia, not curiosities.
   const ranked = items.filter(x => !ONLINE.test(x.desc) && !(BIO.test(x.desc) && /\b(born \d{4}|\(born)/i.test(x.desc + ' ' + x.extract.slice(0, 200)))).sort((a, b) => (b.img ? 1 : 0) - (a.img ? 1 : 0));
   return JSON.stringify({ at: new Date().toISOString(), items: ranked.length >= 8 ? ranked : items });
