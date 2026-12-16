@@ -31,4 +31,9 @@ if (mode === 'ex') {
 if (mode === 'find') {
   for (const q of process.argv.slice(3)) { const r = await get('https://en.wikisource.org/w/api.php?action=query&list=search&srlimit=5&format=json&srsearch=' + encodeURIComponent(q)); try { console.log(q, '=>', JSON.parse(r.b).query.search.map(x => x.title + ' [' + x.wordcount + ']').join(' | ')); } catch { console.log(q, 'ERR', r.s); } }
 }
+if (mode === 'clean') {
+  process.env.CURIO_NO_LISTEN = '1';
+  const S = await import('../server.mjs');
+  for (const k of Object.keys(S.CLASSICS)) { try { const j = JSON.parse(await S.essay(k)); const bad = j.paras.filter(p => /mw-parser|\{|\}|talk page|\[\d+\]|Wikisource|license/i.test(p)); console.log(k, 'paras', j.paras.length, 'words', j.words, 'longest', Math.max(...j.paras.map(p => p.length)), 'bad', bad.length, bad.map(b => b.slice(0, 60)).join(' / '), '| A:', j.paras[0].slice(0, 90), '| Z:', j.paras.at(-1).slice(-70)); } catch (e) { console.log(k, 'ERR', e.message); } }
+}
 console.log('DONE-' + mode);
