@@ -344,7 +344,6 @@ export const CLASSICS = {
   'cl-seneca1': 'Moral letters to Lucilius/Letter 1',
   'cl-energies': 'The Energies of Men',
   'cl-hating': 'On the Pleasure of Hating',
-  'cl-friendship': 'The Essays of Montaigne/Book I/Chapter XXVII',
   'cl-philosophy': 'The Problems of Philosophy/Chapter 15',
   'cl-books': 'On Books and Reading',
 };
@@ -372,10 +371,12 @@ export function wsParas(html) {
   let h = String(html || '').replace(/<!--[\s\S]*?-->/g, '');
   h = dropEls(h, (tag, attrs) => /^(style|script|sup|table|h[1-6]|figure|noscript)$/.test(tag) || WS_JUNK.test(attrs) || /\bid="(headerContainer|footer|toc)"/i.test(attrs));
   h = h.replace(/<br\s*\/?>/gi, '\n');
-  let paras = [...h.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)].map(m => m[1]);
-  // A long block with no paragraph tags (some transcribed books) is split on its blank lines instead.
-  paras = paras.flatMap(p => p.length > 6000 && /\n\s*\n/.test(p) ? p.split(/\n\s*\n/) : [p]);
-  return paras.map(p => text(p.replace(/\n/g, ' ')).replace(/\s+([,.;:!?])/g, '$1').trim()).filter(p => p.length > 1 && !/^[\[(]?\d+[\])]?$/.test(p));
+  // Paragraphs, and quoted verse set as indented blocks.
+  const paras = [...h.matchAll(/<(p|dd)\b[^>]*>([\s\S]*?)<\/\1>/gi)].map(m => text(m[2].replace(/\n/g, ' ')).replace(/\s+([,.;:!?])/g, '$1').trim())
+    .filter(p => p.length > 1 && !/^[\[(]?\d+[\])]?$/.test(p) && !/^Layout \d+$/i.test(p) && !(p.length < 160 && !/[a-z]/.test(p)));
+  // Titles, running heads and datelines before the first real paragraph.
+  while (paras.length > 1 && paras[0].split(/\s+/).length < 12) paras.shift();
+  return paras;
 }
 export const essay = k => memo('essay:' + k, 7 * 86400e3, async () => {
   const page = CLASSICS[k];
