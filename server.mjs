@@ -98,6 +98,12 @@ export const READS = [
   { k: 'colossal', name: 'Colossal', topic: 'Art', url: 'https://www.thisiscolossal.com/feed/', site: 'thisiscolossal.com' },
   { k: 'marginalian', name: 'The Marginalian', topic: 'Ideas', url: 'https://www.themarginalian.org/feed/', site: 'themarginalian.org' },
   { k: 'owid', name: 'Our World in Data', topic: 'Data', url: 'https://ourworldindata.org/atom.xml', site: 'ourworldindata.org' },
+  // Added 16 Dec 2026: essays and deep dives that stay worth reading, each checked for a working public feed.
+  { k: 'longreads', name: 'Longreads', topic: 'Ideas', url: 'https://longreads.com/feed/', site: 'longreads.com' },
+  { k: 'exphist', name: 'Experimental History', topic: 'Mind', url: 'https://www.experimental-history.com/feed', site: 'experimental-history.com' },
+  { k: 'conphys', name: 'Construction Physics', topic: 'Tech', url: 'https://www.construction-physics.com/feed', site: 'construction-physics.com' },
+  { k: 'asterisk', name: 'Asterisk', topic: 'Ideas', url: 'https://asteriskmag.com/feed', site: 'asteriskmag.com' },
+  { k: 'openculture', name: 'Open Culture', topic: 'Culture', url: 'https://www.openculture.com/feed', site: 'openculture.com' },
 ];
 // Headline news sites: left out of the Hacker News picks so the feed stays on essays and deep dives.
 // Company launch posts are adverts, not reading, so they are left out too.
@@ -146,11 +152,14 @@ export function parseFeed(xml, max = 10) {
     const author = text(tag(b, 'dc:creator') || tag(tag(b, 'author'), 'name') || '');
     const cats = (b.match(/<category[^>]*>([\s\S]*?)<\/category>|<category[^>]*term="([^"]+)"/gi) || []).map(c => text(c.replace(/^<category[^>]*term="([^"]+)".*$/i, '$1'))).join(' | ');
     const source = text(tag(b, 'source'));
-    return { title, url, dek: sentences(wholeDek(dek), 300), cats, source, img, date: isNaN(Date.parse(date)) ? '' : new Date(date).toISOString(), opening, minutes: nWords > 600 ? Math.round(nWords / 230) : 0, author: clipText(author, 60) };
+    const srcUrl = httpsOnly((b.match(/<source[^>]*url="([^"]+)"/i) || [])[1] || '');
+    return { title, url, dek: sentences(wholeDek(dek), 300), cats, source, srcUrl, img, date: isNaN(Date.parse(date)) ? '' : new Date(date).toISOString(), opening, minutes: nWords > 600 ? Math.round(nWords / 230) : 0, author: clipText(author, 60) };
   }).filter(x => x.title && x.url);
 }
 
 // <meta> tags of a page -> { title, description, image, site }
+// A site's own square icon (apple-touch-icon, about 180px), used as the publisher badge on Google News cards.
+const iconOf = head => { let best = ''; for (const t of head.match(/<link\s[^>]*>/gi) || []) { if (!/rel=["']?[^"'>]*apple-touch-icon/i.test(t)) continue; const h = (t.match(/href=["']([^"']+)["']/i) || [])[1]; if (h) { best = ents(h); if (/180|192|512/.test(t)) break; } } return best; };
 export function pageMeta(html) {
   const head = html.slice(0, 200000), m = {};
   for (const t of head.match(/<meta\s[^>]*>/gi) || []) {
@@ -158,7 +167,7 @@ export function pageMeta(html) {
     const v = (t.match(/content\s*=\s*"([^"]*)"/i) || t.match(/content\s*=\s*'([^']*)'/i) || [])[1];
     if (k && v != null && !(k.toLowerCase() in m)) m[k.toLowerCase()] = text(v);
   }
-  return { title: m['og:title'] || m['twitter:title'] || text(tag(head, 'title')), description: m['og:description'] || m['twitter:description'] || m['description'] || '', image: httpsOnly(m['og:image'] || m['og:image:url'] || m['twitter:image'] || ''), site: m['og:site_name'] || '' };
+  return { title: m['og:title'] || m['twitter:title'] || text(tag(head, 'title')), description: m['og:description'] || m['twitter:description'] || m['description'] || '', image: httpsOnly(m['og:image'] || m['og:image:url'] || m['twitter:image'] || ''), site: m['og:site_name'] || '', icon: iconOf(head) };
 }
 
 // Wikipedia "Did you know" HTML -> [{hook, title}]
@@ -235,7 +244,7 @@ async function readsOf(f) {
     for (const x of items) if (x.img && /lede-admin\.nautil\.us/.test(x.img)) x.img = x.img.replace(/\?w=\d+$/, '?w=1200');
     const good = (await polish(items, { site: f.site })).slice(0, 8);
     if (!good.length) throw new Error('nothing worth reading');
-    return good.map(({ cats, source, ...x }) => ({ ...x, pub: f.name, k: f.k, topic: f.topic, video: /\/videos?\//.test(x.url) }));
+    return good.map(({ cats, source, srcUrl, ...x }) => ({ ...x, pub: f.name, k: f.k, topic: f.topic, video: /\/videos?\//.test(x.url) }));
   });
 }
 export const reads = () => memo('reads', 10 * 60e3, async () => {
@@ -351,13 +360,25 @@ const feedTitle = xml => text(tag(xml.replace(/<(item|entry)[\s>][\s\S]*$/i, '')
 export function googleNews(items) {
   return items.map(x => { const src = x.source || (x.title.match(/\s-\s([^-]{2,60})$/) || [])[1] || ''; return { ...x, title: src ? x.title.replace(new RegExp('\\s-\\s' + src.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$'), '') : x.title, dek: '', site: src, opening: [] }; });
 }
+export const logoOf = home => memo('logo:' + home, 24 * 3600e3, async () => {
+  const { url, body } = await fetchPublic(home, { max: 300 * 1024, ms: 4000, accept: 'text/html' });
+  const m = pageMeta(body);
+  if (m.icon) { try { return httpsOnly(new URL(m.icon, url).toString()); } catch {} }
+  return '';
+});
 export const userFeed = raw => memo('feed:' + raw, 15 * 60e3, async () => {
   let { url, body } = await fetchPublic(raw, { accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml, text/html;q=0.8' });
   if (!isFeed(body)) { const alt = feedLink(body, url); if (!alt) throw Object.assign(new Error('not a feed'), { status: 422 }); ({ url, body } = await fetchPublic(alt, { accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml' })); if (!isFeed(body)) throw Object.assign(new Error('not a feed'), { status: 422 }); }
   const host = new URL(url).hostname.replace(/^www\./, '');
   let items = parseFeed(body, 20);
   const gnews = host === 'news.google.com';
-  if (gnews) items = dedupe(googleNews(items)).slice(0, 15);
+  if (gnews) {
+    items = dedupe(googleNews(items)).slice(0, 15);
+    // Google News gives no pictures, so each card shows its publisher's own icon, read once a day from the publisher's home page.
+    const homes = [...new Set(items.map(x => x.srcUrl).filter(Boolean))].slice(0, 10), logos = {};
+    await pool(homes, 4, async h => { try { logos[h] = await logoOf(h); } catch { logos[h] = ''; } });
+    items = items.map(x => ({ ...x, logo: logos[x.srcUrl] || '' }));
+  }
   else {
     items = items.filter(x => !SKIP.test(x.title) && !/sponsor|advertis/i.test(x.cats || '')).slice(0, 12);
     // Fill in a missing picture or summary from the article's own share tags, as a link preview would.
@@ -365,7 +386,7 @@ export const userFeed = raw => memo('feed:' + raw, 15 * 60e3, async () => {
   }
   let title = feedTitle(body) || host;
   if (gnews) { const q = new URL(url).searchParams.get('q'); title = q ? 'Google News: ' + q : title.replace(/\s*-\s*Google News$/i, '') === title ? title : 'Google News: ' + title.replace(/\s*-\s*Google News$/i, ''); }
-  return JSON.stringify({ at: new Date().toISOString(), url, title: clipText(title, 60), site: host, items: items.map(({ cats, source, ...x }) => ({ ...x, site: x.site || host })) });
+  return JSON.stringify({ at: new Date().toISOString(), url, title: clipText(title, 60), site: host, items: items.map(({ cats, source, srcUrl, ...x }) => ({ ...x, site: x.site || host })) });
 });
 
 function send(res, status, body, headers = {}) {

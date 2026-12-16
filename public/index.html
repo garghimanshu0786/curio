@@ -218,6 +218,21 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .newp{position:fixed;top:calc(var(--top) + 12px);left:50%;z-index:15;transform:translate(-50%,-90px);display:flex;align-items:center;gap:6px;min-height:40px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:0 16px;font-size:14px;font-weight:600;transition:transform 260ms var(--ease)}
 .newp.on{transform:translate(-50%,0)}.newp[hidden]{display:none}.newp svg{width:16px;height:16px}
 .ptr{display:flex;align-items:center;gap:8px}.ptr svg{width:16px;height:16px;flex:none;transition:transform 80ms linear}.ptr.go svg{animation:spin .9s linear infinite}
+/* round 2 (16 Dec 2026): book idea decks, publisher badges, one status pill, bigger targets */
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;border-radius:16px}.deck::-webkit-scrollbar{display:none}
+.idea{flex:0 0 100%;scroll-snap-align:start;border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--surface);min-height:230px}
+.idea .n{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.idea h3{font-family:var(--serif);font-weight:600;font-size:24px;line-height:1.2;margin:10px 0}
+.idea p{font-family:var(--serif);font-size:19px;line-height:1.58}
+.dnav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}.dnav .btn{min-height:44px;padding:0 16px}.dnav .btn[disabled]{opacity:.35}
+.dots{display:flex;gap:6px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--ink)}
+.cr2{margin:14px 0 0}
+.logo{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:26%;max-width:104px;aspect-ratio:1;border-radius:22%;overflow:hidden;background:#fff;box-shadow:0 10px 30px rgb(0 0 0/.35)}.sc .logo{z-index:-1}.th .logo{width:46%}
+.sup{background:var(--ink);color:var(--bg);margin-top:16px}.sup span{color:inherit;opacity:.65}
+#chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-20px;padding-right:20px}#chips::-webkit-scrollbar{display:none}#chips .chip{flex:none}
+.chip{min-height:44px;padding:0 14px}
+.newp.busy svg,.newp.plain svg{display:none}.newp.busy::before{content:"";width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .9s linear infinite}.newp.plain,.newp.busy{cursor:default}
+@media (pointer:coarse){.rf{display:none}}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -233,20 +248,20 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 </main>
 
 <main class="wrap" id="v-explore" hidden>
-<div class="head"><h1>Explore</h1><p id="ecount"></p></div>
+<div class="head"><h1>Explore</h1><p id="ecount"></p><button class="go sup" data-act="surprise">Surprise me<span>a book, essay or fact</span></button></div>
 <input class="srch" id="q" type="search" placeholder="Search stories" aria-label="Search stories">
 <div class="chips" id="chips"></div>
 <div class="list" id="list"></div>
 </main>
 
 <main class="wrap" id="v-topics" hidden>
-<div class="head"><h1>Sources</h1><p>Curio gathers the best of these free public sources: long reads from 16 magazines, Wikipedia's strangest facts, the week's most-voted essays on Hacker News and NASA's pictures. Turn any off to keep it out of your feed, or add your own below.</p></div>
+<div class="head"><h1>Sources</h1><p>Curio gathers the best of these free public sources: long reads from 21 magazines, ideas from classic books, Wikipedia's strangest facts, the week's most-voted essays on Hacker News and NASA's pictures. Turn any off to keep it out of your feed, or add your own below.</p></div>
 <div id="slistsrc"></div>
 <h3 class="sec">Your sources</h3><p class="sub2">Paste any site or RSS feed link, or type a topic to follow it on Google News. Your sources stay in this browser.</p>
 <form class="addsrc" id="addf" autocomplete="off"><input class="srch" id="addq" type="text" enterkeyhint="go" placeholder="Paste a link, or type a topic" aria-label="Add a source: paste a site or feed link, or type a topic for Google News"><button class="addb" id="addb" type="submit">Add</button></form>
 <div class="chips gn" id="gnchips" aria-label="Follow a Google News section"></div>
 <div id="clist"></div>
-<h3 class="sec">Classic curios</h3><p class="sub2">Hand-written lessons with a quiz, mixed in between the live stories.</p>
+<h3 class="sec">Books, essays and curios</h3><p class="sub2">Classic books in five ideas, timeless essays and short lessons with a quiz, mixed in between the live stories.</p>
 <div class="tgrid" id="tgrid"></div>
 <p class="foot">Your saves, streak and quiz progress stay in this browser on this device.</p>
 </main>
@@ -269,8 +284,8 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 <script>
 {
 const $=id=>document.getElementById(id);
-const TOP={Physics:'ph',Space:'sp',AI:'ai','Computer Science':'cs',Startups:'st',Science:'s',Psychology:'p',Marketing:'m',Business:'b',Economics:'e',History:'h',Language:'l',Astronomy:'sp',World:'b',Trending:'x',Tech:'cs',Research:'s',Featured:'l'};
-const EVER=['Physics','Space','AI','Computer Science','Startups','Science','Psychology','Marketing','Business','Economics','History','Language'];
+const TOP={Physics:'ph',Space:'sp',AI:'ai','Computer Science':'cs',Startups:'st',Science:'s',Psychology:'p',Marketing:'m',Business:'b',Economics:'e',History:'h',Language:'l',Astronomy:'sp',World:'b',Trending:'x',Tech:'cs',Research:'s',Featured:'l',Books:'bk',Timeless:'h'};
+const EVER=['Books','Timeless','Physics','Space','AI','Computer Science','Startups','Science','Psychology','Marketing','Business','Economics','History','Language'];
 const C=[
 {id:'gps',t:'Physics',ti:'Your phone needs Einstein',h:'GPS would drift kilometres a day without relativity.',b:['GPS satellites move fast, so special relativity slows their clocks by about 7 microseconds a day. They sit higher in Earth\'s weaker gravity, so general relativity speeds them up by about 45.','The net: satellite clocks run about 38 microseconds a day fast. Uncorrected, position errors would grow by roughly 10 km every day.'],u:'Abstract theory often becomes everyday infrastructure decades later.',q:'Net, do GPS satellite clocks run fast or slow?',o:['Slow','Fast','Exactly on time'],a:1},
 {id:'empty',t:'Physics',ti:'You are mostly empty space',h:'If an atom were a stadium, the nucleus would be a marble.',b:['Almost all of an atom\'s mass sits in its tiny nucleus. The electrons occupy a region about 100,000 times wider.','You never truly "touch" anything: electrons repel each other electromagnetically long before atoms meet.'],u:'Everyday intuition is a poor guide at very small scales.',q:'Where is most of an atom\'s mass?',o:['In the electrons','In the nucleus','Spread evenly'],a:1},
@@ -311,6 +326,80 @@ const C=[
 {id:'ok',t:'Language',ti:'How "OK" was born',h:'The world\'s most used word began as a joke.',b:['In 1839, the Boston Morning Post printed "o.k." as a jokey abbreviation of "oll korrect," a deliberate misspelling of "all correct."','It spread through an 1840 election campaign and the telegraph, and now it is understood almost everywhere.'],u:'Catchy, short names spread. A campaign can turn a word into a habit.',q:'What did "OK" originally stand for?',o:['Oll korrect','Only kidding','Order kept'],a:0},
 {id:'banana',t:'Science',ti:'Bananas are berries',h:'Strawberries, botanically, are not.',b:['In botany, a berry grows from one flower with one ovary and has seeds inside. Bananas, tomatoes and grapes qualify.','Strawberries carry their seeds outside, so botanists do not call them true berries.'],u:'Categories are human labels. Reframing a category can reposition a product.',q:'Which is a true berry?',o:['Strawberry','Banana','Raspberry'],a:1}
 ];
+/* Books in five ideas: each idea is written in Curio's own words, from books in the public domain, with a link to the free full text. */
+const BOOKS=[
+{id:'bk-meditations',ti:'Meditations',by:'Marcus Aurelius',yr:'c. 170 to 180',n:2680,t:'Psychology',h:'A Roman emperor\'s private notes on staying steady.',ideas:[
+['Sort what is yours','Marcus kept coming back to one split. Your own judgments and actions are in your hands. Other people\'s opinions, your fame and your luck are not. Put your effort into the first and stop spending it on the second.'],
+['Expect difficult people','He opened one note by telling himself he would meet rude, ungrateful and dishonest people that day. None of them could make him act badly unless he chose to. Expecting it took the sting out.'],
+['The hurt is in the label','Drop the thought "I have been harmed" and the harm goes with it. Events are neutral until we judge them. Change the judgment and you change how the day feels.'],
+['Everything passes','He listed whole courts of famous people who were already forgotten. Fame, anger and worry all fade. Remembering that shrinks today\'s problem to its real size.'],
+['Get out of bed','On mornings he wanted to stay under the blankets, he asked whether he was made for comfort or for work. Doing your part, he wrote, is what a person is for.']]},
+{id:'bk-artofwar',ti:'The Art of War',by:'Sun Tzu',yr:'c. 5th century BC',n:132,t:'Business',h:'Ancient strategy that reads like a business book.',ideas:[
+['Win without fighting','The best result is beating the other side without a battle at all. Breaking their plans, or their alliances, beats a costly head-on clash.'],
+['Know both sides','If you know the other side and yourself, you need not fear a hundred battles. Know only yourself and you will win some and lose some. Know neither and you lose every time.'],
+['Do the sums first','The side that makes more calculations before the fight usually wins. Preparation is decided at a desk long before anything happens in the field.'],
+['Short beats long','No country, Sun Tzu says, has ever gained from a long war. Long campaigns drain money, people and morale, so aim for speed over drawn-out effort.'],
+['Be like water','Water flows around high ground and fills low places. Avoid the other side\'s strength and strike where they are weak, and change shape as the situation changes.']]},
+{id:'bk-walden',ti:'Walden',by:'Henry David Thoreau',yr:'1854',n:205,t:'Psychology',h:'Two years in a cabin, and what he learned about enough.',ideas:[
+['Price things in life','Thoreau defined the cost of anything as the amount of life you trade for it. A bigger house is not just money. It is the hours you work to pay for it.'],
+['Simplify','"Simplicity, simplicity, simplicity!" he wrote. Cut your affairs down to a few and you can keep your accounts on a thumbnail. Fewer things means fewer things owning you.'],
+['Live on purpose','He went to the woods to live deliberately, to face only the essentials of life and see what they had to teach. The cabin was an experiment, not an escape.'],
+['Test it cheaply','He built his house himself for about 28 dollars and grew beans to sell. He kept careful accounts, proving his ideas with numbers rather than talk.'],
+['Question the routine','Most people, he wrote, lead lives of quiet desperation, following habits they never chose. Ask which of your routines you would pick again if you started fresh.']]},
+{id:'bk-franklin',ti:'The Autobiography of Benjamin Franklin',by:'Benjamin Franklin',yr:'1791',n:20203,t:'Business',h:'A printer\'s system for getting better, one week at a time.',ideas:[
+['One habit at a time','Franklin listed 13 virtues, from order to temperance, and worked on one each week. He marked his slips in a small book with a grid and watched the marks shrink.'],
+['Two daily questions','His schedule began each morning with "What good shall I do this day?" and ended each night with "What good have I done to-day?" A plan and a review, every day.'],
+['Ask a rival for a favour','To win over a hostile legislator, Franklin asked to borrow a rare book. The man lent it, and after that he treated Franklin kindly. Helping you made him like you.'],
+['Suggest, don\'t insist','He dropped words like "certainly" and "undoubtedly" and said "I imagine" or "it appears to me" instead. People argued less and agreed more.'],
+['Learn by rebuilding','To learn to write, he took notes on essays he admired, set them aside, rewrote the essays from his notes, then compared his version with the original to find his faults.']]},
+{id:'bk-24hours',ti:'How to Live on 24 Hours a Day',by:'Arnold Bennett',yr:'1908',n:2274,t:'Psychology',h:'A short, funny guide to the hours after work.',ideas:[
+['Everyone gets the same supply','Time arrives fresh each morning and nobody can buy more. Bennett\'s point: the problem is never having too little time, only how the same 24 hours are used.'],
+['A day inside the day','Treat the hours outside your job as a day of your own, not leftovers. Most people let work define the day and drift through the rest.'],
+['Start small','He suggested beginning with about an hour and a half on three evenings a week. A modest plan you keep beats a grand one you drop.'],
+['Train attention on the commute','Instead of reading the paper on the train, he proposed thinking hard about one subject. Concentration, he argued, can be practised like a muscle.'],
+['Don\'t become a slave to the plan','He warned against turning self-improvement into a rigid timetable that makes you dull company. The schedule is a servant, not a master.']]},
+{id:'bk-enchiridion',ti:'The Enchiridion',by:'Epictetus',yr:'c. 125',n:45109,t:'Psychology',h:'A former slave\'s pocket handbook for calm.',ideas:[
+['Two kinds of things','The handbook opens by splitting the world in two: what is up to us, like our opinions and choices, and what is not, like our body, property and reputation.'],
+['Opinions disturb us','People are upset not by things but by their views about things. Death is not terrible, Epictetus says, or it would have seemed so to Socrates.'],
+['Returned, not lost','Never say "I have lost it". Say "I have given it back". Things are on loan, so treat them like a traveller treats an inn.'],
+['Start with small things','When a little oil is spilled or wine is stolen, tell yourself this is the price of a calm mind. Practise on small upsets before the big ones arrive.'],
+['Play your part well','Life is like a play. The author picks your role, short or long, rich or poor. Your job is not to choose the part but to play it well.']]},
+{id:'bk-selfreliance',ti:'Self-Reliance',by:'Ralph Waldo Emerson',yr:'1841',n:2944,t:'Psychology',h:'The essay that told a young country to trust itself.',ideas:[
+['Trust your own thought','Emerson\'s core line: "Trust thyself". The idea that strikes you as true in private is often true for others too. Say it, rather than wait for someone else to.'],
+['Your rejected ideas come back','In the work of a genius we recognise our own thoughts that we dismissed. They return to us with an odd, borrowed grandeur.'],
+['Imitation is a dead end','Envy is ignorance and imitation is suicide, he wrote. Each person has one ground to work, and copying someone else abandons it.'],
+['Change your mind freely','"A foolish consistency is the hobgoblin of little minds." Say what you think today, even if it contradicts what you said yesterday.'],
+['Society pulls toward conformity','Emerson saw society as pressing everyone toward the same opinions. Being yourself takes steady, quiet resistance to that pull.']]},
+{id:'bk-origin',ti:'On the Origin of Species',by:'Charles Darwin',yr:'1859',n:1228,t:'Science',h:'The book that explained where living things come from.',ideas:[
+['More are born than survive','Every species produces more young than can possibly live. Food and space are limited, so most die early. Darwin called this the struggle for existence.'],
+['Tiny differences decide','No two individuals are exactly alike. Over many generations, the small differences that help survival get passed on more often. That is natural selection.'],
+['Breeders gave the clue','Darwin opens with pigeons and farm animals. If breeders could reshape a species in a few centuries by choosing parents, nature could do far more over vast time.'],
+['The rock record has gaps','Critics asked where the in-between forms were. Darwin argued that fossils form only rarely, so the record is a book with most pages missing.'],
+['A branching tree','The book\'s only diagram shows species splitting from shared ancestors like branches of a tree. All of life, he suggested, is one family.']]}
+];
+/* Timeless: essays and talks worth reading years later, picked by Curio, with a link to where each is free to read. The notes are Curio's own words. */
+const ESSAYS=[
+['te-hamming','You and Your Research','Richard Hamming','1986','Bell Communications Research talk','https://www.cs.virginia.edu/~robins/YouAndYourResearch.html','Why do so few scientists do great work?',['Hamming, a Bell Labs mathematician, asks what separates people who do important work from those who don\'t. His sharpest test: what are the most important problems in your field, and why aren\'t you working on them?','He also argues that working with the door open, taking on the hard problems early and selling your work well matter as much as raw talent.']],
+['te-truefans','1,000 True Fans','Kevin Kelly','2008','The Technium','https://kk.org/thetechnium/1000-true-fans/','You may need far fewer fans than you think.',['Kelly argues a creator can make a living from about 1,000 true fans, people who will buy anything you make. If each spends 100 dollars a year, that is 100,000 dollars.','The essay explains why the internet makes that small, direct audience reachable, and where the math breaks down.']],
+['te-cargocult','Cargo Cult Science','Richard Feynman','1974','Caltech commencement address','https://calteches.library.caltech.edu/51/2/CargoCult.htm','The first rule: don\'t fool yourself.',['Feynman compares sloppy research to islanders who built mock runways hoping planes would land. Everything looks right, but it doesn\'t work.','His fix is a kind of integrity beyond honesty: report what could prove you wrong, because you are the easiest person to fool.']],
+['te-whyiwrite','Why I Write','George Orwell','1946','The Orwell Foundation','https://www.orwellfoundation.com/the-orwell-foundation/orwell/essays-and-other-works/why-i-write/','Four reasons anyone writes, from someone honest about his own.',['Orwell names four motives behind all writing: ego, love of beautiful language, the urge to record the truth, and political purpose.','He explains how his own work turned political after the Spanish Civil War, and why good prose should be like a window pane.']],
+['te-politicslang','Politics and the English Language','George Orwell','1946','The Orwell Foundation','https://www.orwellfoundation.com/the-orwell-foundation/orwell/essays-and-other-works/politics-and-the-english-language/','Vague words make bad ideas easier to sell.',['Orwell shows how stale phrases and long words let writers avoid saying what they mean, and how that fog serves people who defend the indefensible.','It ends with six short rules for clear writing, starting with never using a long word where a short one will do.']],
+['te-elephant','Shooting an Elephant','George Orwell','1936','The Orwell Foundation','https://www.orwellfoundation.com/the-orwell-foundation/orwell/essays-and-other-works/shooting-an-elephant/','A young police officer, a crowd, and a choice he didn\'t want.',['As a colonial police officer in Burma, Orwell shot an elephant he believed no longer needed to die, because a crowd expected it and he feared looking foolish.','The story becomes a short, sharp lesson on how ruling others traps the ruler too.']],
+['te-pencil','I, Pencil','Leonard Read','1958','Econlib','https://www.econlib.org/library/Essays/rdPncl.html','No one on Earth knows how to make a pencil.',['Told by a pencil, the essay traces its cedar, graphite, lacquer and rubber across forests, mines and factories on several continents.','The point: millions of people cooperate to make it, and not one of them knows the whole process.']],
+['te-hayek','The Use of Knowledge in Society','Friedrich Hayek','1945','Econlib','https://www.econlib.org/library/Essays/hykKnw.html','How a price carries information nobody could gather.',['Hayek argues that the knowledge an economy needs is scattered across millions of people and can\'t be collected by any planner.','Prices do the job instead: if tin gets scarce, users cut back without ever needing to know why.']],
+['te-tailend','The Tail End','Tim Urban','2015','Wait But Why','https://waitbutwhy.com/2015/12/the-tail-end.html','Count your remaining weekends and it changes things.',['Urban counts life not in years but in events: winters, books, visits home. Seen that way, the totals left are surprisingly small.','His sharpest example: by the end of school, most people have already spent most of the in-person time they will ever have with their parents.']],
+['te-ltm','Augmenting Long-term Memory','Michael Nielsen','2018','augmentingcognition.com','https://augmentingcognition.com/ltm.html','How one physicist uses flashcards to read papers he would otherwise forget.',['Nielsen describes years of using spaced-repetition flashcards to remember what he reads, from programming tricks to whole research papers.','He shows how cheap it is per fact, and how it changes the way you read in the first place.']],
+['te-software','Why Software Is Eating the World','Marc Andreessen','2011','Andreessen Horowitz','https://a16z.com/why-software-is-eating-the-world/','The 2011 essay that called the next decade.',['Andreessen argued that software companies were about to take over large parts of the economy, from books and music to retail and cars.','Reading it now is a good test of which predictions held up and which didn\'t.']],
+['te-greatwork','How to Do Great Work','Paul Graham','2023','paulgraham.com','https://paulgraham.com/greatwork.html','A long, practical answer to a big question.',['Graham pulls together what he has seen in founders, scientists and artists: pick something you are deeply curious about, work hard on it, and aim at something ambitious.','It is long, but it reads as a set of short, testable rules.']],
+['te-makers','Maker\'s Schedule, Manager\'s Schedule','Paul Graham','2009','paulgraham.com','https://paulgraham.com/makersschedule.html','Why one meeting can wreck an afternoon.',['Managers run on hourly slots. People who build or write need long, unbroken blocks, so a single meeting in the middle splits the time into pieces too small to use.','It is a short read and a useful one to share with whoever runs your calendar.']],
+['te-slowideas','Slow Ideas','Atul Gawande','2013','The New Yorker','https://www.newyorker.com/magazine/2013/07/29/slow-ideas','Why some good ideas spread in months and others take decades.',['Gawande, a surgeon, compares anaesthesia, which spread worldwide quickly, with antiseptic surgery, which took a generation.','His answer for slow ideas is people: change spreads person to person, through someone you trust showing you how.']],
+['te-checklist','The Checklist','Atul Gawande','2007','The New Yorker','https://www.newyorker.com/magazine/2007/12/10/the-checklist','A simple list that saved lives in intensive care.',['Gawande tells how a short checklist for putting in central lines cut infections sharply in hospitals in Michigan.','Experts rarely fail from not knowing what to do. They fail from skipping steps under pressure.']],
+['te-selfrespect','On Self-Respect','Joan Didion','1961','Vogue','https://www.vogue.com/article/joan-didion-self-respect-essay-1961','Self-respect is about responsibility, not reputation.',['Didion argues that self-respect has nothing to do with what others think of you. It comes from being willing to take responsibility for your own life.','She wrote it quickly, against a deadline, and it has been passed around ever since.']],
+['te-moloch','Meditations on Moloch','Scott Alexander','2014','Slate Star Codex','https://slatestarcodex.com/2014/07/30/meditations-on-moloch/','Why competition can make everyone worse off.',['Alexander collects traps where each person acting sensibly leads to a result nobody wants, from arms races to overfished seas.','It is long and strange, and it gives you a name for a pattern you will start to see everywhere.']],
+['te-innerring','The Inner Ring','C. S. Lewis','1944','C. S. Lewis Society','https://www.lewissociety.org/innerring/','The quiet pull of wanting to be on the inside.',['In a talk to students in London, Lewis warns that the desire to be in the in-group can lead good people into small betrayals.','His alternative: do good work and find friends in it, and you will be inside the only circle worth joining.']],
+['te-asimov','How Do People Get New Ideas?','Isaac Asimov','1959','MIT Technology Review','https://www.technologyreview.com/2014/10/20/169899/isaac-asimov-asks-how-do-people-get-new-ideas/','An unpublished 1959 essay on creativity.',['Asimov wrote this for a research group and it stayed unpublished for decades. New ideas, he says, come from connecting things that seem unrelated.','He also gives advice on brainstorming: small, relaxed groups, where people feel free to sound silly.']]
+].map(([id,ti,by,yr,s,url,h,b])=>({id,t:'Timeless',ti,by,yr,s,url,h,b,kick:`Timeless · ${by}, ${yr}`}));
+BOOKS.forEach(b=>C.push({id:b.id,t:'Books',ti:b.ti,h:b.h,by:b.by,yr:b.yr,ideas:b.ideas,url:'https://www.gutenberg.org/ebooks/'+b.n,s:'Project Gutenberg',kick:`Book · ${b.by}`}));ESSAYS.forEach(e=>C.push(e));
 
 const glyph=k=>({
 ph:'<circle r="4.5"/><ellipse rx="17" ry="6.5" fill="none" stroke-width="2.6"/><ellipse rx="17" ry="6.5" fill="none" stroke-width="2.6" transform="rotate(60)"/><ellipse rx="17" ry="6.5" fill="none" stroke-width="2.6" transform="rotate(-60)"/>',
@@ -325,7 +414,7 @@ s:'<path d="M-7-15h14M-4-15v9l-11 19h30L4-6v-9z"/>',
 h:'<path d="M-14 14h28M-10 14V-3M0 14V-3M10 14V-3M-16-3h32L0-15z"/>',
 b:'<path d="M-15 13L-6 2l6 6 13-15" fill="none" stroke-width="3.6"/><path d="M6-8h8v8z"/>',
 l:'<path d="M-15-11h30v19H-2l-8 7v-7h-5z"/>',
-x:'<path d="M0-16l4 11 11 4-11 4-4 11-4-11-11-4 11-4z"/>'}[k]||'<circle r="11"/>');
+bk:'<path d="M0-9C-5-13-11-13-16-11v22c5-2 11-2 16 2 5-4 11-4 16-2v-22c-5-2-11-2-16 2z" fill="none" stroke-width="2.8"/><path d="M0-9v22" fill="none" stroke-width="2.4"/>',x:'<path d="M0-16l4 11 11 4-11 4-4 11-4-11-11-4 11-4z"/>'}[k]||'<circle r="11"/>');
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const gl=t=>`<span class="gl" aria-hidden="true"><svg viewBox="-20 -20 40 40" fill="currentColor" stroke="currentColor" stroke-linejoin="round">${glyph(TOP[t]||'x')}</svg></span>`;
 const ic={save:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6.5 4h11v16l-5.5-3.8L6.5 20z"/></svg>',listen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5zM15.5 9a4 4 0 0 1 0 6"/></svg>',share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 13v6h14v-6"/></svg>',deep:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg>'};
@@ -333,7 +422,7 @@ const ic={save:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 /* Generated pictures: one scene per topic, varied by a seed from each curio's id */
 const hash=s=>{let h=2166136261;for(const ch of String(s)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 const rng=s=>{let x=hash(s)||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296}};
-const PAL={ph:[238,276,30,18,188],sp:[232,264,12,22,30],ai:[176,206,22,12,152],cs:[160,214,11,17,138],st:[14,338,58,46,46],s:[186,214,32,22,52],p:[280,326,32,42,46],m:[38,12,54,46,196],b:[156,200,26,16,46],e:[40,20,44,26,48],h:[18,4,44,22,40],l:[222,266,46,32,48]};
+const PAL={ph:[238,276,30,18,188],sp:[232,264,12,22,30],ai:[176,206,22,12,152],cs:[160,214,11,17,138],st:[14,338,58,46,46],s:[186,214,32,22,52],p:[280,326,32,42,46],m:[38,12,54,46,196],b:[156,200,26,16,46],e:[40,20,44,26,48],h:[18,4,44,22,40],l:[222,266,46,32,48],bk:[26,352,36,20,44]};
 let AU=0;
 const f1=n=>Math.round(n*10)/10;
 const art=(c,mode)=>{const k=TOP[c.t]||'x',R=rng(c.id+'|'+c.t),u='a'+(++AU);
@@ -358,6 +447,7 @@ b:()=>{let g='',tops=[];for(let i=0;i<5;i++){const h=f1(44+i*30+R()*22),x=104+i*
 e:()=>{let g=`<ellipse cx="200" cy="246" rx="140" ry="20" fill="${D}" opacity=".45"/>`;[135,200,265].forEach((x,si)=>{const n=3+Math.floor(R()*6)+(si===1?2:0);for(let k2=0;k2<n;k2++){const y=236-k2*13;g+=`<ellipse cx="${x}" cy="${y+6}" rx="34" ry="11" fill="hsl(36 70% 32%)"/><ellipse cx="${x}" cy="${y}" rx="34" ry="11" fill="${k2===n-1?A2:A}" stroke="hsl(36 70% 32%)" stroke-width="1.5"/>`}});return g},
 h:()=>{const sx=f1(200+(R()-.5)*120);let g=`<circle cx="${sx}" cy="118" r="78" fill="${A}" opacity=".92"/><rect x="-1600" y="246" width="3600" height="2000" fill="${D}" opacity=".7"/><path d="M106 110L200 60L294 110Z" fill="${W}"/><rect x="110" y="110" width="180" height="14" fill="${W}"/>`;for(let i=0;i<5;i++)g+=`<rect x="${122+i*36}" y="128" width="18" height="94" fill="${W}" opacity=".93"/>`;return g+`<rect x="102" y="222" width="196" height="12" fill="${W}"/><rect x="92" y="234" width="216" height="12" fill="${W}" opacity=".85"/>`},
 l:()=>{const W2=['अ','語','ñ','Ω','ب','ß'],w=W2[Math.floor(R()*W2.length)];return `<rect x="88" y="70" width="150" height="92" rx="26" fill="${W}"/><path d="M120 160l-14 30 38-28z" fill="${W}"/><text x="163" y="132" font-size="48" font-weight="800" text-anchor="middle" fill="${D}" font-family="Geist,system-ui,sans-serif">Aa</text><rect x="172" y="146" width="140" height="88" rx="26" fill="${A}"/><path d="M282 232l16 28-38-26z" fill="${A}"/><text x="242" y="206" font-size="46" font-weight="800" text-anchor="middle" fill="${D}" font-family="Geist,system-ui,sans-serif">${w}</text>`},
+bk:()=>{const rot=f1(-6+R()*12);let g=`<circle cx="200" cy="150" r="125" fill="url(#${u}r)" opacity=".4"/><g transform="translate(200 160) rotate(${rot})"><path d="M0 -60C-40 -84 -96 -84 -130 -66V70C-96 52 -40 52 0 76Z" fill="${W}"/><path d="M0 -60C40 -84 96 -84 130 -66V70C96 52 40 52 0 76Z" fill="${W}" opacity=".9"/><path d="M0 -60V76" stroke="${D}" stroke-width="3" opacity=".5"/>`;for(let i=0;i<5;i++){const y=-40+i*20;g+=`<path d="M-18 ${y}h-${f1(60+R()*40)}" stroke="${D}" stroke-width="5" stroke-linecap="round" opacity=".35"/><path d="M18 ${y}h${f1(60+R()*40)}" stroke="${i===1?A:D}" stroke-width="5" stroke-linecap="round" opacity="${i===1?1:.35}"/>`}return g+`<path d="M70 -80v42l12 -9 12 9v-42z" fill="${A}"/></g>`},
 x:()=>{const st4=(x,y,r,f,o)=>`<path d="M${x} ${y-r}Q${x+r*.16} ${y-r*.16} ${x+r} ${y}Q${x+r*.16} ${y+r*.16} ${x} ${y+r}Q${x-r*.16} ${y+r*.16} ${x-r} ${y}Q${x-r*.16} ${y-r*.16} ${x} ${y-r}Z" fill="${f}" opacity="${o}"/>`;let g=`<circle cx="200" cy="150" r="120" fill="url(#${u}r)" opacity=".5"/><circle cx="200" cy="150" r="96" fill="none" stroke="${W}" stroke-width="2" opacity=".35"/>`+st4(200,150,84,W,1);for(let i=0;i<4;i++)g+=st4(f1(110+R()*180),f1(70+R()*160),f1(10+R()*16),A2,.9);return g}};
 return s+(sc[k]||sc.x)()+'</svg>'};
 /* ---------- helpers ---------- */
@@ -397,13 +487,13 @@ return out}},
 {k:'hn',load:async()=>{const j=await rawJSON('/api/hn',28000);return (j.items||[]).map(x=>({id:x.id,src:'hn',t:'Tech',ti:strip(x.title),h:x.dek,b:[],img:https(x.img),url:https(x.url),disc:https(x.disc),s:x.site,pts:x.points||0,cm:x.comments||0,d:x.date,kick:'Best of Hacker News'}))}},
 
 ];
-const LIVE=[{k:'reads',name:'Long reads',by:'Quanta, Aeon, Smithsonian, JSTOR Daily, Atlas Obscura, Nautilus, Undark, Science News, NASA Earth Observatory, Colossal, Psyche, Knowable, The Marginalian, Our World in Data, The Public Domain Review and Noema'},{k:'dyk',name:'Did you know',by:'Wikipedia'},{k:'hn',name:'Best of Hacker News',by:'Most-voted this week, news sites left out'},{k:'apod',name:'Astronomy picture of the day',by:'NASA'},{k:'featured',name:'Featured article and picture',by:'Wikipedia and Commons'},{k:'otd',name:'On this day, with a quiz',by:'Wikipedia'}];
+const LIVE=[{k:'reads',name:'Long reads',by:'Quanta, Aeon, Smithsonian, JSTOR Daily, Atlas Obscura, Nautilus, Undark, Science News, NASA Earth Observatory, Colossal, Psyche, Knowable, The Marginalian, Our World in Data, The Public Domain Review, Noema, Longreads, Experimental History, Construction Physics, Asterisk and Open Culture'},{k:'dyk',name:'Did you know',by:'Wikipedia'},{k:'hn',name:'Best of Hacker News',by:'Most-voted this week, news sites left out'},{k:'apod',name:'Astronomy picture of the day',by:'NASA'},{k:'featured',name:'Featured article and picture',by:'Wikipedia and Commons'},{k:'otd',name:'On this day, with a quiz',by:'Wikipedia'}];
 const LOADER={reads:'reads',dyk:'dyk',hn:'hn',apod:'apod',featured:'wiki',otd:'wiki',custom:'custom'};
 /* your own sources: any feed or site, or Google News, read through /api/feed and kept in this browser */
 const gnLoc=(()=>{const m=String(navigator.language||'en-US').match(/^([a-z]{2,3})(?:-([a-z]{2}))?/i)||[];const lang=(m[1]||'en').toLowerCase(),cc=(m[2]||(lang==='en'?'US':lang)).toUpperCase();return `hl=${lang}-${cc}&gl=${cc}&ceid=${cc}:${lang}`})();
 const GN=[['TOP','Top stories'],['WORLD','World'],['NATION',(()=>{try{return new Intl.DisplayNames([navigator.language||'en'],{type:'region'}).of(gnLoc.match(/gl=([A-Z]{2})/)[1])}catch(e){return 'Your country'}})()],['BUSINESS','Business'],['TECHNOLOGY','Technology'],['SCIENCE','Science'],['HEALTH','Health']];
 const gnUrl=(q,topic)=>topic==='TOP'?`https://news.google.com/rss?${gnLoc}`:topic?`https://news.google.com/rss/headlines/section/topic/${topic}?${gnLoc}`:`https://news.google.com/rss/search?q=${encodeURIComponent(q)}&${gnLoc}`;
-const mapCustom=(f,j)=>(j.items||[]).map(x=>{const ti=strip(x.title),u=https(x.url);if(!ti||!u)return null;const site=strip(x.site||'');return {id:'cu'+hash(u),src:'custom',cid:f.id,g:'cu'+f.id,t:clip(f.name.replace(/^Google News: /,''),28),ti,h:x.dek||'',b:Array.isArray(x.opening)?x.opening:[],img:https(x.img),url:u,s:site||f.name,by:x.author||'',d:x.date,kick:site&&!f.name.toLowerCase().includes(site.toLowerCase())?f.name+' · '+site:f.name}}).filter(Boolean);
+const mapCustom=(f,j)=>(j.items||[]).map(x=>{const ti=strip(x.title),u=https(x.url);if(!ti||!u)return null;const site=strip(x.site||'');return {id:'cu'+hash(u),src:'custom',cid:f.id,g:'cu'+f.id,t:clip(f.name.replace(/^Google News: /,''),28),ti,h:x.dek||'',b:Array.isArray(x.opening)?x.opening:[],img:https(x.img),logo:https(x.logo),url:u,s:site||f.name,by:x.author||'',d:x.date,kick:site&&!f.name.toLowerCase().includes(site.toLowerCase())?f.name+' · '+site:f.name}}).filter(Boolean);
 
 /* ---------- state ---------- */
 let st={saved:[],items:{},ans:{},rev:{},streak:0,lastDone:'',rd:[],rdDay:'',seen:{},off:[],eoff:[],mast:0,custom:[]};
@@ -430,21 +520,21 @@ const keep=c=>{if(c&&!C.some(x=>x.id===c.id)){st.items[c.id]=c}};
 const prune=()=>{const need=new Set([...st.saved,...Object.keys(st.rev)]);Object.keys(st.items).forEach(k=>{if(!need.has(k))delete st.items[k]})};
 
 /* ---------- rendering ---------- */
-const mins=c=>Math.max(1,Math.round([c.h,...(c.b||[]),c.u||'',c.q||''].join(' ').split(/\s+/).length/200));
+const mins=c=>Math.max(1,Math.round([c.h,...(c.b||[]),...(c.ideas||[]).flat(),c.u||'',c.q||''].join(' ').split(/\s+/).length/200));
 const isLive=c=>!!c.src;
 const coarse=matchMedia('(pointer: coarse)').matches;
-const media=(c,mode)=>art(c,mode)+(https(c.img)?`<img class="ph" src="${esc(c.img)}" alt="" loading="${mode==='slide'?'eager':'lazy'}" decoding="async" referrerpolicy="no-referrer">`:'');
+const media=(c,mode)=>art(c,mode)+(https(c.img)?`<img class="ph" src="${esc(c.img)}" alt="" loading="${mode==='slide'?'eager':'lazy'}" decoding="async" referrerpolicy="no-referrer">`:https(c.logo)?`<span class="logo"><img class="lgi" src="${esc(c.logo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>`:'');
 const label=c=>isLive(c)?(c.src==='research'&&c.fld?c.fld:c.t):c.t;
 const card=c=>{const a=st.ans[c.id],sv=st.saved.includes(c.id),done=a!=null;
 const opts=(c.o||[]).map((o,i)=>{const cls=done?(i===c.a?' ok':(i===a?' no':'')):'';const tag=done?(i===c.a?'<i>Correct</i>':(i===a?'<i>Your pick</i>':'')):'';return `<button class="opt${cls}" data-act="ans" data-i="${i}"><span>${esc(o)}</span>${tag}</button>`}).join('');
 const pub=c.s||host(c.url)||'the source';
-const orig=https(c.url)?`<a class="orig" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${c.src==='reads'?(c.vid?'Watch it at ':'Continue reading at ')+esc(pub):c.src==='dyk'?'Read the full article on Wikipedia':isLive(c)?'Read it at '+esc(pub):'Read the source at '+esc(host(c.url)||pub)}</a>`:'';
+const orig=https(c.url)?`<a class="orig" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${c.ideas?'Read the whole book free on Project Gutenberg':c.t==='Timeless'?'Read it free at '+esc(pub):c.src==='reads'?(c.vid?'Watch it at ':'Continue reading at ')+esc(pub):c.src==='dyk'?'Read the full article on Wikipedia':isLive(c)?'Read it at '+esc(pub):'Read the source at '+esc(host(c.url)||pub)}</a>`:'';
 const disc=https(c.disc)&&c.disc!==c.url?`<a class="src" href="${esc(c.disc)}" target="_blank" rel="noopener noreferrer">Read the discussion on Hacker News</a>`:'';
 const meta=[kick(c),c.src==='reads'&&c.by?'by '+c.by:'',c.d?when(c.d):'',c.src==='reads'&&c.rt?c.rt+' min read':'',c.src==='hn'?`${c.pts} points, ${c.cm} comments`:'',isLive(c)?'':mins(c)+' min'].filter(Boolean).join(' · ');
-const body=(c.b||[]).map(p=>`<p class="t">${esc(p)}</p>`).join('');
+const body=(c.b||[]).map(p=>`<p class="t">${esc(p)}</p>`).join('')+(c.ideas?`<p class="lab2">${c.ideas.length} key ideas</p><div class="deck" tabindex="0" aria-label="Key ideas. Swipe sideways or use the buttons.">${c.ideas.map((x,i)=>`<div class="idea"><span class="n">${i+1} of ${c.ideas.length}</span><h3>${esc(x[0])}</h3><p>${esc(x[1])}</p></div>`).join('')}</div><div class="dnav"><button class="btn" data-act="idea" data-d="-1" disabled>Back</button><span class="dots" aria-hidden="true">${c.ideas.map((x,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</span><button class="btn" data-act="idea" data-d="1">Next idea</button></div><p class="credit cr2">The ideas are written in Curio's own words. ${esc(c.ti)} (${esc(c.yr)}) is in the public domain.</p>`:c.t==='Timeless'?`<p class="credit cr2">Picked by Curio. The note above is in our own words.</p>`:'');
 return `<article class="card rd" data-id="${esc(c.id)}"><div class="lart">${media(c)}</div><p class="kick2">${esc(meta)}</p><h2>${esc(c.ti)}</h2>${c.h?`<p class="hook">${esc(c.h)}</p>`:''}${c.credit?`<p class="credit">${esc(c.credit)}</p>`:''}${c.about?`<p class="lab2">About ${esc(c.about)}${c.ad?', '+esc(c.ad):''}</p>`:''}${body?(c.src==='reads'?'<p class="lab2">How it begins</p>':'')+body:''}${c.u?`<div class="take"><span class="lab">Takeaway</span><p>${esc(c.u)}</p></div>`:''}${orig}${disc}${c.q?`<div class="quiz"><p class="qq">${esc(c.q)}</p><div class="opts">${opts}</div></div>`:''}<div class="acts"><button class="btn${sv?' on':''}" data-act="save" aria-pressed="${sv}">${ic.save}${sv?'Saved':'Save'}</button>${'speechSynthesis' in window?`<button class="btn" data-act="listen">${ic.listen}<span>Listen</span></button>`:''}<button class="btn" data-act="share">${ic.share}<span>Share</span></button></div><button class="next" data-act="next">Next story<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8l5 5 5-5"/></svg></button></article>`};
 const kick=c=>c.kick||(c.src==='apod'?'NASA · Astronomy picture of the day':c.src==='featured'?'Wikipedia · Featured today':c.src==='otd'?'On this day':(isLive(c)?(c.s||''):c.t+' · A Curio original'));
-const cta=c=>c.src==='reads'?(c.vid?'Short film':c.rt?c.rt+' min read':'Long read'):c.src==='hn'?c.pts+' points':mins(c)+' min';
+const cta=c=>c.ideas?c.ideas.length+' key ideas':c.t==='Timeless'?'Classic essay':c.src==='reads'?(c.vid?'Short film':c.rt?c.rt+' min read':'Long read'):c.src==='hn'?c.pts+' points':mins(c)+' min';
 const slide=(c,hint)=>{const a=st.ans[c.id],sv=st.saved.includes(c.id),done=a!=null,isNew=isLive(c)&&!st.seen[c.id];
 const qs=c.q?(done?(a===c.a?'Quiz done, you got it right':'Quiz done'):'1 quick question inside'):'';
 return `<section class="slide" data-id="${esc(c.id)}"><div class="sc">${media(c,'slide')}<div class="scrim"></div><div class="tags"><span class="tag">${esc(label(c))}</span>${isNew?'<span class="tag fr">New</span>':(c.fresh?'<span class="tag fr">Fresh</span>':'')}</div><div class="sb"><div class="tx"><p class="kick">${esc(kick(c))}</p><h2${String(c.ti).length>95?' class="long"':''}>${esc(c.ti)}</h2>${c.h?`<p class="hk">${esc(c.h)}</p>`:''}<div class="sa"><button class="go" data-open="${esc(c.id)}">Read<span>${esc(cta(c))}</span></button>${qs?`<span class="qs${done?' dn':''}">${qs}</span>`:''}</div>${hint?'<p class="hint">'+(coarse?'Swipe':'Scroll')+' up for the next story</p>':''}</div><div class="rail"><button class="rb${sv?' on':''}" data-act="save" aria-pressed="${sv}">${ic.save}<span>${sv?'Saved':'Save'}</span></button><button class="rb" data-act="share">${ic.share}<span>Share</span></button></div></div></div></section>`};
@@ -461,7 +551,7 @@ const feed=$('feed'),sent=$('sent');
 /* each story eases in once as it fills the screen: the picture settles, then the words rise */
 const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{root:document.getElementById('feed'),threshold:.6}):null;
 let queue=[],round=0,sinceR=0,hinted=false,seedN=1;
-const ORD=['quanta','dyk','aeon','hn','apod','smithsonian','atlas','featured','jstor','nautilus','eo','psyche','otd','knowable','colossal','sciencenews','pdr','undark','noema','marginalian','owid'];
+const ORD=['quanta','dyk','aeon','hn','longreads','apod','smithsonian','atlas','exphist','featured','jstor','nautilus','conphys','eo','psyche','otd','asterisk','knowable','colossal','openculture','sciencenews','pdr','undark','noema','marginalian','owid'];
 const rr=list=>{const g={};list.forEach(c=>{const k=c.g||c.src||'ever';(g[k]=g[k]||[]).push(c)});Object.values(g).forEach(a=>a.sort((x,y)=>String(y.d||'').localeCompare(String(x.d||''))));const rk=k=>k.startsWith('cu')?3.5:(ORD.indexOf(k)+1||99),keys=Object.keys(g).sort((a,b)=>rk(a)-rk(b)),out=[];let more=true;while(more){more=false;keys.forEach(k=>{if(g[k].length){out.push(g[k].shift());more=true}})}return out};
 const shuf=a=>{const R=rng('s'+today+'|'+(seedN++));return a.map(c=>[R(),c]).sort((x,y)=>x[0]-y[0]).map(x=>x[1])};
 const liveOn=()=>live.filter(c=>c.src==='custom'?st.custom.some(f=>f.on&&f.id===c.cid):!st.off.includes(c.src));
@@ -488,7 +578,7 @@ document.addEventListener('keydown',e=>{if($('v-today').hidden||!sheet.hidden||e
 const ptr=$('ptr');let py=null,pd=0;
 feed.addEventListener('touchstart',e=>{py=feed.scrollTop<=0?e.touches[0].clientY:null;pd=0},{passive:true});
 feed.addEventListener('touchmove',e=>{if(py==null||loading)return;const was=pd>90;pd=e.touches[0].clientY-py;if(pd>20){ptr.classList.add('on');ptr.querySelector('svg').style.transform=`rotate(${Math.min(pd,140)*2.6}deg)`;$('ptrt').textContent=pd>90?'Release to refresh':(cache.at?'Pull to refresh · '+updated().toLowerCase():'Pull to refresh');if(pd>90&&!was&&navigator.vibrate)navigator.vibrate(8)}else ptr.classList.remove('on')},{passive:true});
-feed.addEventListener('touchend',()=>{if(py!=null&&pd>90)refresh(true);py=null;pd=0;ptr.querySelector('svg').style.transform='';if(!loading)ptr.classList.remove('on')},{passive:true});
+feed.addEventListener('touchend',()=>{const go2=py!=null&&pd>90;py=null;pd=0;ptr.querySelector('svg').style.transform='';ptr.classList.remove('on');if(go2)refresh(true)},{passive:true});
 
 /* keep the feed between the top bar and the tabs */
 const barEl=document.querySelector('.bar'),navEl=document.querySelector('.tabs');
@@ -506,12 +596,14 @@ const toast=(m,ms=2600)=>{const t=$('toast');t.textContent=m;t.hidden=false;clea
 const needed=()=>{const need=new Set(LIVE.filter(s=>!st.off.includes(s.k)).map(s=>LOADER[s.k]));if(st.custom.some(f=>f.on))need.add('custom');return SRC.filter(s=>need.has(s.k))};
 const newp=$('newp');let newpT=0,newFirst='';
 const pillOff=()=>{newp.classList.remove('on');setTimeout(()=>{if(!newp.classList.contains('on'))newp.hidden=true},300)};
-const pill=(n,id)=>{if(!n){pillOff();return}newp.hidden=false;void newp.offsetWidth;newFirst=id;$('newpt').textContent=`${n} new ${n===1?'story':'stories'} next`;newp.classList.add('on');clearTimeout(newpT);newpT=setTimeout(pillOff,6000)};
-newp.onclick=()=>{pillOff();const sl=[...feed.querySelectorAll('.slide')],i=sl.findIndex(x=>x.dataset.id===newFirst);if(i>=0)feed.scrollTo({top:i*feed.clientHeight,behavior:reduce.matches?'auto':'smooth'})};
+/* One pill at the top says what refresh is doing: checking, how many new stories (tap to jump), up to date, or offline. */
+const say=(m,o={})=>{newp.hidden=false;void newp.offsetWidth;newFirst=o.id||'';newp.classList.toggle('busy',!!o.busy);newp.classList.toggle('plain',!o.id&&!o.busy);$('newpt').textContent=m;newp.classList.add('on');clearTimeout(newpT);if(!o.busy)newpT=setTimeout(pillOff,o.ms||(o.id?6000:2600))};
+const pill=(n,id)=>n?say(`${n} new ${n===1?'story':'stories'} next`,{id}):pillOff();
+newp.onclick=()=>{pillOff();if(!newFirst)return;const sl=[...feed.querySelectorAll('.slide')],i=sl.findIndex(x=>x.dataset.id===newFirst);if(i>=0)feed.scrollTo({top:i*feed.clientHeight,behavior:reduce.matches?'auto':'smooth'})};
 /* Put new stories right after the card on screen (or after the next one while a swipe is under way), keeping everything already read in place. */
 const addNext=(list,gap=1)=>{if(!list.length)return;if(!feed.querySelector('.slide:not(.skel)')){resetFeed();return}const i=cur(),sl=[...feed.querySelectorAll('.slide')],cutAt=i+1+gap,ids=new Set(list.map(c=>c.id));const back=sl.slice(cutAt).map(x=>x.dataset.id&&byId(x.dataset.id)).filter(c=>c&&!ids.has(c.id));sl.slice(cutAt).forEach(x=>{if(x.classList.contains('rv'))shownR.delete(x.dataset.rid);x.remove()});const onScreen=new Set(sl.slice(0,cutAt).map(x=>x.dataset.id));const add=rr(list.filter(c=>!onScreen.has(c.id)));queue=[...add,...back,...queue.filter(c=>!ids.has(c.id)&&!back.includes(c))];more(4);fill();return add[0]&&add[0].id};
 const updated=()=>cache.at?'Updated '+when(cache.at).toLowerCase():'';
-const refresh=async(manual)=>{if(loading)return;loading=true;$('rf').classList.add('spin');if(manual){$('ptrt').textContent='Checking for new stories';ptr.classList.add('on','go')}
+const refresh=async(manual)=>{if(loading)return;loading=true;$('rf').classList.add('spin');if(manual){ptr.classList.remove('on');say('Checking for new stories',{busy:true})}
 const before=new Set(live.map(c=>c.id)),onScreen=()=>new Set([...feed.querySelectorAll('.slide[data-id]')].map(x=>x.dataset.id)),ok={},got=[];let nNew=0,firstNew='';
 const integrate=(k,items)=>{const m=new Map(live.filter(c=>LOADER[c.src]!==k||onScreen().has(c.id)).map(c=>[c.id,c]));items.forEach(c=>{if(c&&c.id&&c.ti)m.set(c.id,Object.assign(m.get(c.id)||{},c))});live=[...m.values()];const on=new Set(liveOn().map(c=>c.id)),fresh=[...new Set(items.filter(c=>c&&c.id&&!before.has(c.id)&&!st.seen[c.id]&&on.has(c.id)).map(c=>c.id))].map(id=>m.get(id));got.push(...fresh);
 if(feed.querySelector('.skel')){if(liveOn().filter(c=>!st.seen[c.id]).length>=4)resetFeed();return}
@@ -519,9 +611,9 @@ if(fresh.length&&!manual){nNew+=fresh.length;const id=addNext(fresh,1);if(id){fi
 try{await Promise.allSettled(needed().map(s=>s.load().then(v=>{ok[s.k]=true;integrate(s.k,v)},()=>{ok[s.k]=false})));
 if(Object.values(ok).some(Boolean)){cache={...cache,at:Date.now(),items:live,ok:{...(cache.ok||{}),...ok}};saveCache();
 if(feed.querySelector('.skel')||!feed.querySelector('.slide:not(.skel)'))resetFeed();
-else if(manual){if(got.length){const id=addNext(got,0);const sl=[...feed.querySelectorAll('.slide')],i=sl.findIndex(x=>x.dataset.id===id);if(i>=0)feed.scrollTo({top:i*feed.clientHeight,behavior:reduce.matches?'auto':'smooth'});toast(`${got.length} new ${got.length===1?'story':'stories'}`)}else toast("You're up to date. Checked just now")}
-if(!$('v-topics').hidden)drawSources()}else{toast(navigator.onLine===false?'You are offline. Showing saved stories':'Could not reach the sources. Showing saved stories',3500);if(!feed.querySelector('.slide:not(.skel)')||feed.querySelector('.skel'))resetFeed()}}
-catch(e){toast('Could not refresh just now',3000);if(!feed.querySelector('.slide:not(.skel)')||feed.querySelector('.skel'))resetFeed()}
+else if(manual){if(got.length){const id=addNext(got,0);const sl=[...feed.querySelectorAll('.slide')],i=sl.findIndex(x=>x.dataset.id===id);if(i>=0)feed.scrollTo({top:i*feed.clientHeight,behavior:reduce.matches?'auto':'smooth'});say(`${got.length} new ${got.length===1?'story':'stories'}`)}else say("You're up to date")}
+if(!$('v-topics').hidden)drawSources()}else{if(manual||!live.length)say(navigator.onLine===false?'You are offline. Showing saved stories':'Could not reach the sources. Showing saved stories',{ms:3500});else pillOff();if(!feed.querySelector('.slide:not(.skel)')||feed.querySelector('.skel'))resetFeed()}}
+catch(e){if(manual)say('Could not refresh just now',{ms:3000});else pillOff();if(!feed.querySelector('.slide:not(.skel)')||feed.querySelector('.skel'))resetFeed()}
 loading=false;$('rf').classList.remove('spin');ptr.classList.remove('on','go')};
 $('rf').onclick=()=>{tab('today');refresh(true)};
 addEventListener('online',()=>refresh(false));
@@ -530,13 +622,17 @@ let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hid
 /* ---------- explore, saved, sources ---------- */
 let topic='All';
 const row=c=>`<button class="row" data-open="${esc(c.id)}"><span class="th">${media(c)}</span><span><h3>${esc(c.ti)}</h3><small>${esc(label(c))}${isLive(c)?', '+esc([c.s,when(c.d)].filter(Boolean).join(', ')):''}${c.h?'. '+esc(c.h):''}</small></span></button>`;
-const topicsOf=()=>{const s=new Set();live.forEach(c=>s.add(c.t));EVER.forEach(t=>s.add(t));return ['All','New',...s]};
+const topicsOf=()=>{const s=new Set(['Books','Timeless']);live.forEach(c=>s.add(c.t));EVER.forEach(t=>s.add(t));return ['All','New',...s]};
 const drawChips=()=>{$('chips').innerHTML=topicsOf().map(t=>`<button class="chip${t===topic?' on':''}" data-chip="${esc(t)}" aria-pressed="${t===topic}">${esc(t)}</button>`).join('')};
-const drawList=()=>{const s=$('q').value.trim().toLowerCase();const pool=[...live,...C];const L=pool.filter(c=>(topic==='All'||(topic==='New'?isLive(c)&&!st.seen[c.id]:c.t===topic))&&(!s||[c.ti,c.h,c.t,c.s,...(c.b||[])].join(' ').toLowerCase().includes(s)));$('ecount').textContent=`${live.length} live stories${cache.at?', updated '+when(cache.at).toLowerCase():''}, plus ${C.length} classic curios.`;$('list').innerHTML=L.length?L.slice(0,150).map(row).join(''):'<div class="empty">Nothing matches. Try another word.</div>'};
+const drawList=()=>{const s=$('q').value.trim().toLowerCase();const pool=[...live,...C];const L=pool.filter(c=>(topic==='All'||(topic==='New'?isLive(c)&&!st.seen[c.id]:c.t===topic))&&(!s||[c.ti,c.h,c.t,c.s,c.by,...(c.b||[]),...(c.ideas||[]).flat()].join(' ').toLowerCase().includes(s)));$('ecount').textContent=`${live.length} live stories${cache.at?', updated '+when(cache.at).toLowerCase():''}, plus ${C.filter(c=>c.t==='Books').length} books in five ideas, ${C.filter(c=>c.t==='Timeless').length} classic essays and ${C.filter(c=>c.t!=='Books'&&c.t!=='Timeless').length} curios.`;$('list').innerHTML=L.length?L.slice(0,150).map(row).join(''):'<div class="empty">Nothing matches. Try another word.</div>'};
 $('q').addEventListener('input',drawList);
+/* Surprise me: one tap for something good you did not go looking for, from the books, classic essays, curios and Wikipedia's odd facts. Things read today are skipped. */
+const surprise=()=>{const P=[...everOn(),...live.filter(c=>c.src==='dyk'||c.src==='featured')].filter(c=>!st.rd.includes(c.id));const L=P.length?P:C;openSheet(L[Math.floor(Math.random()*L.length)].id)};
+/* the idea deck: dots and buttons follow the swipe */
+document.addEventListener('scroll',e=>{const d=e.target;if(!d.classList||!d.classList.contains('deck'))return;const i=Math.round(d.scrollLeft/(d.clientWidth||1)),n=d.children.length,cd=d.closest('.card');if(!cd)return;cd.querySelectorAll('.dots i').forEach((x,k)=>x.classList.toggle('on',k===i));const bs=cd.querySelectorAll('[data-act="idea"]');if(bs.length===2){bs[0].disabled=i<=0;bs[1].disabled=i>=n-1}},true);
 const drawSaved=()=>{const L=st.saved.map(byId).filter(Boolean);$('slist').innerHTML=L.length?L.map(row).join(''):'<div class="empty">Nothing saved yet. Tap Save on any story to keep it here.</div>'};
 const drawSources=()=>{$('slistsrc').innerHTML=LIVE.map(s=>{const on=!st.off.includes(s.k),k=LOADER[s.k],n=live.filter(c=>c.src===s.k).length,okv=cache.ok&&cache.ok[k];const stt=!on?'Off':okv===false?'Could not load last time':(okv?`${n} ${n===1?'story':'stories'} loaded`:'Not loaded yet');return `<div class="srow"><span class="dot${on&&okv?' ok':(on&&okv===false?' no':'')}"></span><span class="mn"><b>${esc(s.name)}</b><small>${esc(s.by)}. ${esc(stt)}</small></span><button class="sw" role="switch" aria-checked="${on}" aria-label="${esc(s.name)}" data-src="${esc(s.k)}"></button></div>`}).join('');
-const cst=cache.cst||{},have=new Set(st.custom.map(f=>f.u));
+const cst=cache.cst||{},have=new Set(st.custom.flatMap(f=>[f.u,f.a]));
 $('gnchips').innerHTML=GN.map(([t,n])=>{const u=gnUrl('',t),on=have.has(u);return `<button class="chip${on?' on':''}" data-gn="${esc(t)}" aria-pressed="${on}">${on?'✓ ':'+ '}${esc(n)}</button>`}).join('');
 $('clist').innerHTML=st.custom.length?st.custom.map(f=>{const n=cst[f.id],stt=!f.on?'Off':n===-1?'Could not load last time':n!=null?`${n} ${n===1?'story':'stories'} loaded`:'Not loaded yet';let host='';try{host=new URL(f.u).hostname.replace(/^www\./,'')}catch(e){}return `<div class="srow"><span class="dot${f.on&&n>0?' ok':(f.on&&n===-1?' no':'')}"></span><span class="mn"><b>${esc(f.name)}</b><small>${esc(host==='news.google.com'?'Google News':host)}. ${esc(stt)}</small></span><button class="rmv" data-rm="${esc(f.id)}" aria-label="Remove ${esc(f.name)}">Remove</button><button class="sw" role="switch" aria-checked="${f.on}" aria-label="${esc(f.name)}" data-csrc="${esc(f.id)}"></button></div>`}).join(''):'<p class="empty2">Nothing added yet. Paste a blog, magazine or news site, or type a topic like <i>monsoon</i> or <i>chess</i> to follow it on Google News.</p>';
 $('tgrid').innerHTML=EVER.map(t=>{const on=!st.eoff.includes(t);return `<button class="tpk${on?' on':''}" data-ever="${esc(t)}" aria-pressed="${on}">${gl(t)}${esc(t)}<em></em></button>`}).join('')};
@@ -550,9 +646,9 @@ $('cls').onclick=closeSheet;sheet.addEventListener('click',e=>{if(e.target===she
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)closeSheet()});
 /* add or remove one of your own sources; the list lives in this browser only */
 const addMsg=t=>{const m=$('addb');m.disabled=!!t&&t.busy;m.textContent=t&&t.busy?'Adding':'Add'};
-const addSource=async(u,name)=>{if(st.custom.length>=20){toast('You can follow up to 20 of your own sources',3000);return false}if(st.custom.some(f=>f.u===u)){toast('Already in your sources');return false}addMsg({busy:true});
+const addSource=async(u,name)=>{if(st.custom.length>=20){toast('You can follow up to 20 of your own sources',3000);return false}if(st.custom.some(f=>f.u===u||f.a===u)){toast('Already in your sources');return false}addMsg({busy:true});
 try{const j=await rawJSON('/api/feed?u='+encodeURIComponent(u),25000);if(!(j.items||[]).length)throw Object.assign(new Error('empty'),{status:422});
-const f={id:String(hash(j.url||u)),u:j.url||u,name:clip(strip(name||j.title||j.site||u),60),on:true};if(st.custom.some(x=>x.u===f.u)){toast('Already in your sources');return false}
+const f={id:String(hash(j.url||u)),u:j.url||u,a:u,name:clip(strip(name||j.title||j.site||u),60),on:true};if(st.custom.some(x=>x.u===f.u)){toast('Already in your sources');return false}
 st.custom.push(f);persist();const L=mapCustom(f,j);const m=new Map(live.map(c=>[c.id,c]));L.forEach(c=>m.set(c.id,c));live=[...m.values()];cache.cst={...(cache.cst||{}),[f.id]:L.length};cache.items=live;saveCache();drawSources();
 toast(`Added ${f.name}. ${L.length} ${L.length===1?'story':'stories'} in your feed`,3000);if(L.length)addNext(L,1);return true}
 catch(e){toast(e.status===422?'No feed found there. Try the site’s home page or its RSS link':e.status===400?'That needs to be a public web address':'Could not reach that source just now',3500);return false}
@@ -562,12 +658,12 @@ $('addf').addEventListener('submit',async e=>{e.preventDefault();const q=$('addq
 if(/^(https?:\/\/)?[^\s\/]+\.[a-z]{2,}(\/\S*)?$/i.test(q)){u=(/^https?:\/\//i.test(q)?q:'https://'+q).replace(/^http:/i,'https:')}else{u=gnUrl(q);name='Google News: '+q}
 if(await addSource(u,name))$('addq').value=''});
 const refreshCard=id=>{const c=byId(id);if(!c)return;document.querySelectorAll(`[data-id="${CSS.escape(id)}"]`).forEach(el=>{el.outerHTML=el.classList.contains('slide')?slide(c):card(c)})};
-document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.classList.contains('ph'))t.remove()},true);
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.classList.contains('ph'))t.remove();else if(t&&t.tagName==='IMG'&&t.classList.contains('lgi'))t.parentElement.remove()},true);
 
 document.addEventListener('click',async e=>{
-const tb=e.target.closest('[data-tab]');if(tb)return tab(tb.dataset.tab);
+const tb=e.target.closest('[data-tab]');if(tb){/* tapping Feed again goes back to the top, and once there, checks for new stories, as Google News and most feed apps do */if(tb.dataset.tab==='today'&&!$('v-today').hidden){if(cur()>0)feed.scrollTo({top:0,behavior:reduce.matches?'auto':'smooth'});else refresh(true);return}return tab(tb.dataset.tab)}
 const ch=e.target.closest('[data-chip]');if(ch){topic=ch.dataset.chip;drawChips();drawList();return}
-const gnb=e.target.closest('[data-gn]');if(gnb){const t=gnb.dataset.gn,u=gnUrl('',t),f=st.custom.find(x=>x.u===u);if(f)dropSource(f.id);else addSource(u,'Google News: '+(GN.find(g=>g[0]===t)||[])[1]);return}
+const gnb=e.target.closest('[data-gn]');if(gnb){const t=gnb.dataset.gn,u=gnUrl('',t),f=st.custom.find(x=>x.u===u||x.a===u);if(f)dropSource(f.id);else addSource(u,'Google News: '+(GN.find(g=>g[0]===t)||[])[1]);return}
 const rmb=e.target.closest('[data-rm]');if(rmb){dropSource(rmb.dataset.rm);return}
 const csw=e.target.closest('[data-csrc]');if(csw){const f=st.custom.find(x=>x.id===csw.dataset.csrc);if(f){f.on=!f.on;persist();drawSources();resetFeed();if(f.on)refresh(false)}return}
 const sw=e.target.closest('[data-src]');if(sw){const k=sw.dataset.src;st.off=st.off.includes(k)?st.off.filter(x=>x!==k):[...st.off,k];persist();drawSources();resetFeed();if(!st.off.includes(k))refresh(false);return}
@@ -577,13 +673,15 @@ const b=e.target.closest('[data-act]');
 if(!b){const sl=e.target.closest('.slide[data-id]');if(sl&&!e.target.closest('a,button'))openSheet(sl.dataset.id);return}
 const act=b.dataset.act;
 if(act==='refresh')return refresh(true);
+if(act==='surprise')return surprise();
 if(act==='next'){closeSheet();go(1);return}
 if(act==='rans'){const r=b.closest('.rv'),rid=r&&r.dataset.rid,rc=rid&&byId(rid);if(!rc||revAns[rid]!=null)return;const i=+b.dataset.i,ok=i===rc.a;revAns[rid]=i;sched(rid,ok);const nr=st.rev[rid];revMsg[rid]=ok?(nr?`Got it. Next check in ${IV[nr.n]} days.`:'Mastered. This one is retired.'):'Not quite. It comes back tomorrow.';touchDay();prune();persist();stats();r.outerHTML=rcard(rc);return}
 const el=b.closest('.card,.slide');if(!el)return;const id=el.dataset.id,c=byId(id);if(!c)return;
 if(act==='ans'){if(st.ans[id]==null){st.ans[id]=+b.dataset.i;keep(c);sched(id,st.ans[id]===c.a);touchDay();persist();stats();refreshCard(id)}}
 else if(act==='save'){if(st.saved.includes(id))st.saved=st.saved.filter(x=>x!==id);else{st.saved=[id,...st.saved];keep(c)}prune();persist();refreshCard(id)}
+else if(act==='idea'){const d=el.querySelector('.deck');if(d)d.scrollBy({left:+b.dataset.d*d.clientWidth,behavior:reduce.matches?'auto':'smooth'})}
 else if(act==='share'){const u=https(c.url)||location.href;try{if(navigator.share)await navigator.share({title:c.ti,url:u});else{await navigator.clipboard.writeText(u);toast('Link copied')}}catch(x){}}
-else if(act==='listen'&&'speechSynthesis' in window){const lb=b.lastChild;if(speechSynthesis.speaking){speechSynthesis.cancel();lb.textContent='Listen';return}const u=new SpeechSynthesisUtterance([c.ti+'.',c.h||'',...(c.b||[]),c.u?'Takeaway: '+c.u:''].join(' ').slice(0,4000));u.onend=u.onerror=()=>{lb.textContent='Listen'};lb.textContent='Stop';speechSynthesis.speak(u)}
+else if(act==='listen'&&'speechSynthesis' in window){const lb=b.lastChild;if(speechSynthesis.speaking){speechSynthesis.cancel();lb.textContent='Listen';return}const u=new SpeechSynthesisUtterance([c.ti+'.',c.h||'',...(c.b||[]),...(c.ideas||[]).map(x=>x.join('. ')),c.u?'Takeaway: '+c.u:''].join(' ').slice(0,4000));u.onend=u.onerror=()=>{lb.textContent='Listen'};lb.textContent='Stop';speechSynthesis.speak(u)}
 });
 
 /* ---------- start ---------- */
