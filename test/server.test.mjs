@@ -225,3 +225,18 @@ test('article and frame routes refuse bad input', async () => {
   const r = await call('/api/frame?u=https://127.0.0.1/&u=https://localhost/&u=http://x.com/');
   assert.deepEqual(JSON.parse(r.body), { hosts: {} });
 });
+
+test('whole article in the description counts as full text, a cut-off one does not; old posts stay for blogs that allow it', async () => {
+  const { parseFeed, polish, READS } = await import('../server.mjs');
+  const long = '<p>' + 'word '.repeat(400) + '</p><p>more text</p><p>end text</p>';
+  const cut = '<p>' + 'word '.repeat(400) + '</p><p>more text</p><p>Read more</p>';
+  const xml = `<rss><channel><item><title>T</title><link>https://e.com/a</link><description><![CDATA[${long}]]></description></item><item><title>U</title><link>https://e.com/b</link><description><![CDATA[${cut}]]></description></item></channel></rss>`;
+  const [a, b] = parseFeed(xml, 10, { withBody: true });
+  assert.ok(a.ft >= 350 && a.blocks.length === 3);
+  assert.equal(b.ft, 0);
+  const old = [{ title: 'An old essay', url: 'https://e.com/blog/x', dek: 'A summary long enough to keep in the feed for sure here.', img: 'https://e.com/i.jpg', date: '2024-01-01T00:00:00Z' }];
+  const meta = async () => ({});
+  assert.equal((await polish(old, { meta })).length, 0);
+  assert.equal((await polish(old, { meta, age: Infinity, blog: true })).length, 1);
+  assert.equal(new Set(READS.map(r => r.k)).size, READS.length);
+});

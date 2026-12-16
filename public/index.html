@@ -599,7 +599,7 @@ const feed=$('feed'),sent=$('sent');
 /* each story eases in once as it fills the screen: the picture settles, then the words rise */
 const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{root:document.getElementById('feed'),threshold:.6}):null;
 let queue=[],round=0,sinceR=0,hinted=false,seedN=1;
-const ORD=['quanta','dyk','aeon','hn','longreads','apod','smithsonian','atlas','exphist','featured','jstor','nautilus','conphys','eo','psyche','otd','asterisk','knowable','colossal','openculture','sciencenews','pdr','undark','noema','marginalian','owid'];
+const ORD=['quanta','dyk','aeon','hn','longreads','apod','smithsonian','atlas','exphist','featured','jstor','nautilus','conphys','eo','psyche','otd','asterisk','knowable','colossal','openculture','sciencenews','pdr','undark','noema','marginalian','owid','simonw','tedium','spectrum','karpathy','acx','ghblog','stephenson','danluu','calpaterson','lilianweng','cleberg','distill'];
 const rr=list=>{const g={};list.forEach(c=>{const k=c.g||c.src||'ever';(g[k]=g[k]||[]).push(c)});Object.values(g).forEach(a=>a.sort((x,y)=>String(y.d||'').localeCompare(String(x.d||''))));const rk=k=>k.startsWith('cu')?3.5:(ORD.indexOf(k)+1||99),keys=Object.keys(g).sort((a,b)=>rk(a)-rk(b)),out=[];let more=true;while(more){more=false;keys.forEach(k=>{if(g[k].length){out.push(g[k].shift());more=true}})}return out};
 const shuf=a=>{const R=rng('s'+today+'|'+(seedN++));return a.map(c=>[R(),c]).sort((x,y)=>x[0]-y[0]).map(x=>x[1])};
 const liveOn=()=>live.filter(c=>c.src==='custom'?st.custom.some(f=>f.on&&f.id===c.cid):!st.off.includes(c.src));
