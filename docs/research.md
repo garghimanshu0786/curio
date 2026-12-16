@@ -50,3 +50,24 @@ Feed word counts were at or above the word count of the paragraphs on the publis
 - **Fitts's law** ([Laws of UX](https://lawsofux.com/fittss-law/)): every chip and button is at least 44 px tall; idea cards have large Back and Next buttons as well as swipe.
 - **Jakob's law** ([Laws of UX](https://lawsofux.com/jakobs-law/)): do what other feed apps do. Pull to refresh and tap the tab again; on phones the extra refresh button is hidden.
 - **Taste**: "Taste Labs" is a company working on AI that judges design taste ([UI/UX Showcase](https://uiuxshowcase.com/resources/taste-labs)), not a rulebook, so Curio reads it as good taste: restraint, one type system, consistent spacing, no new colours, and no feature that needs its own tab.
+
+## More tech, AI and ideas sources (16 Dec 2026)
+
+Himanshu named a list; each was checked for an official public feed on 16 Dec 2026.
+
+| Asked for | Result |
+|---|---|
+| fs.blog (Farnam Street) | Skipped: its only feed (fs.blog/feed/) now carries just The Knowledge Project podcast episodes, no articles. |
+| tedium.co | Added: feed.tedium.co, full text. |
+| github | Added The GitHub Blog (github.blog/feed/), full text. |
+| glyphavk.com | Skipped: the site did not answer and a web search found nothing by that name. |
+| calpeterson.com | Read as Cal Paterson's calpaterson.com (calpeterson.com did not answer). Added: calpaterson.rss, excerpts; site blocks framing. |
+| Anthropic blog | Skipped: anthropic.com/news publishes no RSS or Atom feed. |
+| distill.pub | Added as an archive: on hiatus since July 2021, feed has 52 excerpts, site allows framing. |
+| ieeexplore.ieee.org | Papers are mostly paywalled and have no open feed; added IEEE's open magazine, IEEE Spectrum (full text in feed). |
+| cleberg.net | Added: feed.xml, full text. |
+| 30papers.com | Skipped: a fixed reading list (Ilya Sutskever's 30 ML papers) with no feed. |
+| Karpathy | Added his current blog, karpathy.bearblog.dev (full text). |
+| nealstephenson.substack.com | Added: Substack feed, full text for free posts. |
+
+Added for "all the great sources": Simon Willison (simonwillison.net/atom/entries/, long-form posts, full text), Dan Luu (danluu.com/atom.xml, full text), Lilian Weng's Lil'Log (excerpts, site allows framing) and Astral Codex Ten (full text). Interconnects was left out because its feed cuts posts off with "Read more", and Works in Progress because its feed did not answer.

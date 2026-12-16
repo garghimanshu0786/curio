@@ -107,6 +107,20 @@ export const READS = [
   { k: 'conphys', name: 'Construction Physics', topic: 'Tech', url: 'https://www.construction-physics.com/feed', site: 'construction-physics.com' },
   { k: 'asterisk', name: 'Asterisk', topic: 'Ideas', url: 'https://asteriskmag.com/feed', site: 'asteriskmag.com' },
   { k: 'openculture', name: 'Open Culture', topic: 'Culture', url: 'https://www.openculture.com/feed', site: 'openculture.com' },
+  // Added 16 Dec 2026 on request: tech, AI and ideas writers with public feeds. Personal blogs post rarely, so their
+  // stories stay up to two years (age); Distill has been on hiatus since 2021, so its archive stays with no age limit.
+  { k: 'tedium', name: 'Tedium', topic: 'Tech', url: 'https://feed.tedium.co/', site: 'tedium.co' },
+  { k: 'ghblog', name: 'The GitHub Blog', topic: 'Tech', url: 'https://github.blog/feed/', site: 'github.blog' },
+  { k: 'spectrum', name: 'IEEE Spectrum', topic: 'Tech', url: 'https://spectrum.ieee.org/feeds/feed.rss', site: 'spectrum.ieee.org' },
+  { k: 'calpaterson', name: 'Cal Paterson', topic: 'Computer Science', url: 'https://calpaterson.com/calpaterson.rss', site: 'calpaterson.com', age: 730 },
+  { k: 'cleberg', name: 'Christian Cleberg', topic: 'Tech', url: 'https://cleberg.net/feed.xml', site: 'cleberg.net', blog: true },
+  { k: 'karpathy', name: 'Andrej Karpathy', topic: 'AI', url: 'https://karpathy.bearblog.dev/feed/', site: 'karpathy.bearblog.dev', age: 730 },
+  { k: 'stephenson', name: 'Neal Stephenson', topic: 'Ideas', url: 'https://nealstephenson.substack.com/feed', site: 'nealstephenson.substack.com' },
+  { k: 'distill', name: 'Distill', topic: 'AI', url: 'https://distill.pub/rss.xml', site: 'distill.pub', age: Infinity },
+  { k: 'simonw', name: 'Simon Willison', topic: 'AI', url: 'https://simonwillison.net/atom/entries/', site: 'simonwillison.net' },
+  { k: 'lilianweng', name: "Lilian Weng (Lil'Log)", topic: 'AI', url: 'https://lilianweng.github.io/index.xml', site: 'lilianweng.github.io', age: 730 },
+  { k: 'danluu', name: 'Dan Luu', topic: 'Computer Science', url: 'https://danluu.com/atom.xml', site: 'danluu.com', age: 730 },
+  { k: 'acx', name: 'Astral Codex Ten', topic: 'Ideas', url: 'https://www.astralcodexten.com/feed', site: 'astralcodexten.com' },
 ];
 // Headline news sites: left out of the Hacker News picks so the feed stays on essays and deep dives.
 // Company launch posts are adverts, not reading, so they are left out too.
@@ -154,7 +168,7 @@ export function articleBlocks(html) {
     else if (!JUNK_P.test(t)) out.push({ p: t });
   }
   // A trailing "The post … appeared first on …" or a lone link line is the feed's footer, not the article.
-  while (out.length && out[out.length - 1].p && /^(the post|source:|via )/i.test(out[out.length - 1].p)) out.pop();
+  while (out.length && out[out.length - 1].p && /^(the post|source:|via |you are only seeing the long-form|view website\b)/i.test(out[out.length - 1].p)) out.pop();
   return out;
 }
 // Can Curio show a page inside its own frame? Only when the site's headers allow it:
@@ -171,8 +185,10 @@ export function parseFeed(xml, max = 10, { withBody = false } = {}) {
     let url = text(tag(b, 'link'));
     if (!/^https:/.test(url)) { const m = b.match(/<link[^>]*href="([^"]+)"[^>]*>/i); url = m ? m[1] : url; }
     url = httpsOnly(url);
-    const full = uncdata(tag(b, 'content:encoded') || tag(b, 'content'));
     const desc = tag(b, 'description') || tag(b, 'summary');
+    // Some feeds (IEEE Spectrum, Dan Luu, Simon Willison) put the whole article in the description or summary instead.
+    const descFull = () => { const h = uncdata(desc), t = text(h); return t.split(' ').length >= FULL_MIN && !/(read more|continue reading|keep reading|…|\.\.\.|\[…\]|\[\.\.\.\])\W*$/i.test(t.slice(-80)) ? h : ''; };
+    const full = uncdata(tag(b, 'content:encoded') || tag(b, 'content')) || descFull();
     let dek = cleanDek(desc);
     const fullText = text(full);
     if (!dek || dek.length < 40 || dek === fullText) dek = '';
@@ -272,13 +288,14 @@ export async function memo(key, ttl, fn, now = Date.now()) {
 }
 
 // Housekeeping posts (fundraisers, year-end lists of a site's own work) and paid placements are not reading.
-const SKIP = /reading list \d|links? roundup|fundrais|top artwork|top \d+ reads|most viral|newsletter|subscribe|gift guide|\bsale\b|giveaway|\bdeals?\b|sponsored|presented by|in partnership with|webinar/i;
+const SKIP = /open thread \d|\bhiatus\b|reading list \d|links? roundup|fundrais|top artwork|top \d+ reads|most viral|newsletter|subscribe|gift guide|\bsale\b|giveaway|\bdeals?\b|sponsored|presented by|in partnership with|webinar/i;
 // Small thumbnails look blurry on a full-screen card, so Curio asks the page for its share image instead.
 export const smallImg = u => /rs:fill:\d{2,3}:\d{2,3}[:/]|[-_/](\d{2,3})x\d{2,3}[._-]|[-_]thumb\d*\.|\/thumbs?\/|[?&](w|width)=([1-5]\d\d)(&|$)/i.test(u || '');
 const MAX_AGE = 75 * 86400e3;
 // Quality rules for every feed item: a real hook (not a one-line teaser), a sharp picture, nothing stale or sponsored.
-export async function polish(items, { site = '', max = 8, meta = metaOf, now = Date.now() } = {}) {
-  items = items.filter(x => !SKIP.test(x.title) && !/sponsor|partner content|advertis/i.test(x.cats || '') && !/\/(blog|sponsored|partners?|deals)\//.test(x.url) && (!x.date || now - Date.parse(x.date) < MAX_AGE));
+export async function polish(items, { site = '', max = 8, meta = metaOf, now = Date.now(), age = 0, blog = false } = {}) {
+  const maxAge = age ? age * 86400e3 : MAX_AGE, adPath = blog ? /\/(sponsored|partners?|deals)\// : /\/(blog|sponsored|partners?|deals)\//;
+  items = items.filter(x => !SKIP.test(x.title) && !/sponsor|partner content|advertis/i.test(x.cats || '') && !adPath.test(x.url) && (!x.date || now - Date.parse(x.date) < maxAge));
   const own = x => { try { return !site || new URL(x.url).hostname.endsWith(site); } catch { return false; } };
   const need = items.filter(x => own(x) && (!x.img || smallImg(x.img) || !x.dek || x.dek.length < 90)).slice(0, max);
   await pool(need, 4, async x => {
@@ -294,7 +311,7 @@ async function readsOf(f) {
     const items = parseFeed(await fetchText(f.url, { accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml' }), 10);
     if (!items.length) throw new Error('empty feed');
     for (const x of items) if (x.img && /lede-admin\.nautil\.us/.test(x.img)) x.img = x.img.replace(/\?w=\d+$/, '?w=1200');
-    const good = (await polish(items, { site: f.site })).slice(0, 8);
+    const good = (await polish(items, { site: f.site, age: f.age, blog: f.blog })).slice(0, 8);
     if (!good.length) throw new Error('nothing worth reading');
     return good.map(({ cats, source, srcUrl, ...x }) => ({ ...x, pub: f.name, k: f.k, topic: f.topic, video: /\/videos?\//.test(x.url) }));
   });
