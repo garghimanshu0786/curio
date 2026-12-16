@@ -21,7 +21,7 @@ const STALE_MS = 6 * 60 * 60 * 1000; // serve an older copy if the source is dow
 const MAX_ENTRIES = 300;
 const MAX_BYTES = 4 * 1024 * 1024;
 const TIMEOUT_MS = 9000;
-const UA = 'Curio/1.0 (open-source learning feed; AWS Amplify hackathon entry)';
+const UA = 'Curio/1.1 (https://curio.amplify.app; open-source learning feed)'; // Wikimedia asks API clients to name a contact URL, and throttles those that don't
 
 const cache = new Map(); // url -> { at, body }
 const inflight = new Map(); // url -> Promise
@@ -194,6 +194,7 @@ async function fetchText(raw, { max = 2 * 1024 * 1024, ms = TIMEOUT_MS, accept =
     return new TextDecoder().decode(Buffer.concat(chunks.map(c => Buffer.from(c))));
   } finally { clearTimeout(timer); }
 }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 const pool = async (list, n, fn) => { const out = new Array(list.length); let i = 0; await Promise.all(Array.from({ length: Math.min(n, list.length) }, async () => { while (i < list.length) { const k = i++; try { out[k] = await fn(list[k], k); } catch { out[k] = null; } } })); return out; };
 const metaOf = async url => pageMeta(await fetchText(url, { max: 400 * 1024, ms: 4000, accept: 'text/html' }));
 
@@ -274,7 +275,7 @@ export async function wikiIntros(titles, get = u => fetchText(u, { accept: 'appl
   const out = new Map();
   for (let i = 0; i < titles.length; i += 20) {
     const batch = titles.slice(i, i + 20);
-    let q; try { q = JSON.parse(await get(W + encodeURIComponent(batch.join('|')))).query || {}; } catch { continue; }
+    let q; for (let n = 0; n < 2 && !q; n++) { try { q = JSON.parse(await get(W + encodeURIComponent(batch.join('|')))).query || {}; } catch { if (!n) await sleep(1200); } } if (!q) continue;
     const alias = new Map([...(q.normalized || []), ...(q.redirects || [])].map(n => [n.from, n.to]));
     const byTitle = new Map((q.pages || []).map(p => [p.title, p]));
     for (const t of batch) {
@@ -292,7 +293,8 @@ export const dyk = () => memo('dyk', 3 * 3600e3, async () => {
   const revs = JSON.parse(await fetchText(W + 'action=query&prop=revisions&titles=Template:Did_you_know&rvlimit=60&rvprop=ids%7Ctimestamp', { accept: 'application/json' })).query.pages[0].revisions || [];
   const pick = []; for (const r of revs) { const t = Date.parse(r.timestamp); if (!pick.length || Date.parse(pick[pick.length - 1].timestamp) - t > 10 * 3600e3) pick.push(r); if (pick.length >= 8) break; }
   // A few at a time: Wikipedia turns away bursts of parse requests.
-  const pages = await pool(pick, 3, r => fetchText(W + 'action=parse&prop=text&oldid=' + r.revid, { accept: 'application/json' }).then(t => JSON.parse(t).parse.text));
+  const parsed = async r => { for (let n = 0; n < 2; n++) { try { return JSON.parse(await fetchText(W + 'action=parse&prop=text&oldid=' + r.revid, { accept: 'application/json' })).parse.text; } catch { await sleep(1200); } } return ''; };
+  const pages = []; for (const r of pick) { pages.push(await parsed(r)); await sleep(250); }
   const html = pages.filter(Boolean).join('\n');
   const hooks = parseDyk(html, 60);
   if (!hooks.length) throw new Error('no hooks');
