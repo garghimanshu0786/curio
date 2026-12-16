@@ -116,3 +116,15 @@ $ aws amplifygen3 deploy -e production
 ```
 
 Checked after the deploy: the home page returns `200` (122,779 bytes) with the books in it, `/api/reads` reports 21 of 21 magazines ok with 150 stories, and `/api/feed` on Google News Science returns 15 stories with publisher icons on 5.
+
+## Round 3 deploy (16 Dec 2026)
+
+Branch `timeless` merged to `master` as `3c39868`: 15 public-domain classic essays now open in full inside Curio through the new `/api/essay` route (text from the Wikisource API, cleaned on the server, cached a week), 4 modern essays behind paywalls are labelled as possibly asking readers to subscribe, and Timeless cards get varied art. Source research is in `docs/research.md`. Tested on the preview first. `node --test test/*.test.mjs` passed (15 of 15) locally and in CloudShell before the deploy.
+
+```
+$ aws amplifygen3 deploy -e production
+✓ Deployment succeeded! (14s)
+✓ https://curio.amplify.app answers 200
+```
+
+Checked after the deploy: the home page returns `200` with the classics in it, `/api/essay?k=cl-hat` returns 6 paragraphs (1,327 words), an unknown key returns `404`, `/api/reads` still reports 21 sources with 150 stories, and in a browser the Timeless filter lists 34 essays and Self-Reliance opens in full.
